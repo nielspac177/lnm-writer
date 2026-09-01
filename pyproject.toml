@@ -27,7 +27,9 @@ dependencies = [
 surface = ["nilearn>=0.10"]
 cerebellum = ["SUITPy>=1.3"]
 stats = ["pandas>=2.0"]
-all = ["nilearn>=0.10", "SUITPy>=1.3", "pandas>=2.0"]
+mesh = ["scikit-image>=0.22"]
+render3d = ["pyvista>=0.44", "scikit-image>=0.22"]
+all = ["nilearn>=0.10", "SUITPy>=1.3", "pandas>=2.0", "scikit-image>=0.22", "pyvista>=0.44"]
 
 [project.scripts]
 lnmfig = "lnmfig.cli:main"

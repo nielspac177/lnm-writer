@@ -43,6 +43,8 @@ __all__ = [
     "write_stl",
     "read_reconstruction",
     "render_structures",
+    "structures_panel",
+    "structure_mesh",
     "export_via_matlab",
 ]
 
@@ -52,22 +54,33 @@ _TEMPLATE_SPACES = ("MNI152NLin2009bAsym", "MNI152NLin2009cAsym")
 def find_leaddbs(root=None) -> Path:
     """Locate a Lead-DBS installation.
 
-    Checks the argument, then ``LEADDBS_ROOT``, then the usual sibling checkouts. Raises
-    with what it tried rather than guessing, because rendering against the wrong template
-    space produces a figure that looks right and is not.
+    An explicit ``root`` is authoritative: if it is given and does not hold a template
+    space, that is an error rather than a reason to search elsewhere. Silently falling
+    back to a different installation would render against a different template space,
+    which produces a figure that looks correct and is not.
+
+    Otherwise the search is ``LEADDBS_ROOT``, then the conventional locations under the
+    home directory.
     """
-    candidates = []
     if root:
-        candidates.append(Path(root))
+        candidate = Path(root)
+        if (candidate / "templates" / "space").is_dir():
+            return candidate
+        raise FileNotFoundError(
+            f"{candidate} is not a Lead-DBS installation: no templates/space directory. "
+            "Tried only this path, because an explicit root is taken as authoritative."
+        )
+
+    candidates = []
     if os.environ.get("LEADDBS_ROOT"):
         candidates.append(Path(os.environ["LEADDBS_ROOT"]))
-    candidates += [Path.home() / "leaddbs", Path("/Volumes/Niels_mac/leaddbs-develop"),
-                   Path("/Volumes/Niels_mac/leaddbs-master")]
+    candidates += [Path.home() / "leaddbs", Path.home() / "Documents" / "MATLAB" / "leaddbs",
+                   Path.home() / "dev" / "leaddbs"]
     for candidate in candidates:
         if (candidate / "templates" / "space").is_dir():
             return candidate
     raise FileNotFoundError(
-        "Could not find a Lead-DBS installation. Set LEADDBS_ROOT, or pass root=. "
+        "Could not find a Lead-DBS installation. Set LEADDBS_ROOT to it, or pass root=. "
         f"Tried: {', '.join(str(c) for c in candidates)}"
     )
 
@@ -220,67 +233,364 @@ def read_reconstruction(mat_path) -> dict:
     return out
 
 
+# Anatomical camera positions, as (position, focal_point, view_up) directions. Lead-DBS
+# scenes are conventionally viewed from an anterior-left-superior oblique, which shows the
+# thalamic and pallidal structures separated rather than stacked.
+_VIEWS = {
+    # Anterior-superior with a slight medial tilt. A straight lateral view of left-sided
+    # structures puts the pallidum in front of the thalamus, subthalamic nucleus and red
+    # nucleus, which is anatomically true and useless as a figure.
+    "oblique": ((-0.45, 1.0, 0.55), (0, 0, 1)),
+    "lateral-oblique": ((-1.0, 0.75, 0.45), (0, 0, 1)),
+    "anterior": ((0, 1, 0), (0, 0, 1)),
+    "posterior": ((0, -1, 0), (0, 0, 1)),
+    "left": ((-1, 0, 0), (0, 0, 1)),
+    "right": ((1, 0, 0), (0, 0, 1)),
+    "superior": ((0, 0, 1), (0, 1, 0)),
+    "inferior": ((0, 0, -1), (0, 1, 0)),
+}
+
+# Muted, distinguishable hues. Saturated colours glow on a black scene and turn to poster
+# paint on white, which is the usual reason a re-coloured render stops looking anatomical.
+_STRUCTURE_COLORS = ["#4878a8", "#a8577a", "#4a8f68", "#b08030", "#7a6a9c",
+                     "#c07050", "#5f8f9c", "#96795a"]
+
+
+# Two scene styles. The Lead-DBS one is what the published renders look like: a dark
+# ground, a faint translucent brain hull for context, and saturated lit structures inside
+# it. Structures floating on white with no hull read as a chart, which is what the first
+# version of this function produced.
+_SCENES = {
+    "leaddbs": {"background": "#000000", "glass_color": "#c8c8c8", "glass_opacity": 0.11,
+                "opacity": 0.85, "glass_default": True, "label_color": "#ffe14d"},
+    "paper": {"background": "#ffffff", "glass_color": "#8a8a8a", "glass_opacity": 0.09,
+              "opacity": 0.7, "glass_default": True, "label_color": "#5d5a56"},
+    "bare": {"background": "#ffffff", "glass_color": "#8a8a8a", "glass_opacity": 0.05,
+             "opacity": 0.55, "glass_default": False, "label_color": "#5d5a56"},
+}
+
+# Where each orientation letter sits, as a direction from the scene centre.
+_ORIENTATION = {"L": (-1, 0, 0), "R": (1, 0, 0), "A": (0, 1, 0), "P": (0, -1, 0),
+                "S": (0, 0, 1), "I": (0, 0, -1)}
+
+# Which four letters are legible from each camera, in the order Lead-DBS prints them.
+_VIEW_LABELS = {
+    "anterior": ("R", "L", "S", "I"), "posterior": ("L", "R", "S", "I"),
+    "left": ("P", "A", "S", "I"), "right": ("A", "P", "S", "I"),
+    "superior": ("L", "R", "A", "P"), "inferior": ("L", "R", "P", "A"),
+    "oblique": ("L", "R", "S", "I"), "lateral-oblique": ("P", "A", "S", "I"),
+}
+
+
+def _template_brainmask():
+    """The template brain mask, for the glass hull, when a Lead-DBS install is findable."""
+    try:
+        space = _space_dir(find_leaddbs())
+    except FileNotFoundError:
+        return None
+    for name in ("brainmask.nii.gz", "brainmask.nii", "mask.nii.gz"):
+        candidate = space / name
+        if candidate.exists():
+            return candidate
+    return None
+
+
+def _add_orientation_labels(plotter, centre, extent, view, color):
+    """Orientation letters at the scene margins, the way Lead-DBS prints them.
+
+    A legend box would have to be typeset and cannot be, so the scene carries only the
+    four single letters that tell a reader which way they are looking. Anything with words
+    in it belongs in the matplotlib layer.
+    """
+    import numpy as _np
+
+    for letter in _VIEW_LABELS.get(view, ("L", "R", "S", "I")):
+        direction = _np.asarray(_ORIENTATION[letter], dtype=float)
+        offset = direction * (_np.abs(direction) * extent).sum() * 0.60
+        plotter.add_point_labels(
+            [tuple(centre + offset)], [letter], text_color=color, font_size=26,
+            shape=None, show_points=False, always_visible=True, bold=True,
+        )
+
+
+def _smooth_polydata(vertices, faces, *, iterations: int = 30):
+    """A PyVista surface with smoothed geometry and per-vertex normals.
+
+    Marching cubes on a 0.5 mm or 1 mm grid leaves visible voxel terracing. Taubin
+    smoothing removes it without the shrinkage plain Laplacian smoothing causes, which
+    matters when the mesh is a nucleus whose size is the point.
+    """
+    pv = require("pyvista")
+    import numpy as _np
+
+    faces = _np.asarray(faces)
+    padded = _np.hstack([_np.full((faces.shape[0], 1), 3, dtype=faces.dtype), faces])
+    mesh = pv.PolyData(_np.asarray(vertices, dtype=float), padded.ravel())
+    if iterations:
+        mesh = mesh.smooth_taubin(n_iter=iterations, pass_band=0.1)
+    return mesh.compute_normals(auto_orient_normals=True, split_vertices=False)
+
+
 def render_structures(
     structures,
     *,
-    ax=None,
-    colors=None,
-    alpha: float = 0.35,
     points=None,
-    point_color: str = "#c9622f",
-    elev: float = 18,
-    azim: float = -60,
+    trajectories=None,
+    glass=None,
+    view: str = "oblique",
+    scene: str = "leaddbs",
+    colors=None,
+    opacity=None,
+    glass_opacity: float | None = None,
+    point_color: str = "#ff8c1a",
+    point_radius: float = 0.7,
+    background: str | None = None,
+    orientation_labels: bool = True,
+    window_size: tuple = (1500, 1400),
+    zoom: float = 1.0,
     level: float | None = None,
-    figsize: tuple = (4.0, 3.4),
+    smooth: int = 30,
+    labels: bool = True,
+    output=None,
+    engine: str = "auto",
+    return_labels: bool = False,
 ):
-    """Draw atlas structures as translucent 3-D surfaces, with optional points.
+    """Render atlas structures as lit, smooth-shaded, translucent surfaces.
 
-    ``structures`` is a mapping of label to NIfTI path. ``points`` is an ``(n, 3)`` array
-    of millimetre coordinates, for electrode contacts or peak locations. Everything is in
-    world millimetres, so the structures and the points are in one space by construction.
+    ``structures`` maps a label to a NIfTI path. ``points`` is an ``(n, 3)`` array of
+    millimetre coordinates for contacts or peaks; ``trajectories`` is a list of ``(m, 3)``
+    polylines for electrode shafts; ``glass`` is a brain mask drawn as a faint hull.
+
+    ``opacity`` is a single value or a mapping of label to value. Use the mapping whenever
+    one structure encloses another: the external pallidum wraps the internal pallidum
+    completely, so at a shared opacity the inner nucleus is invisible whatever the camera
+    angle. Something like ``{"GPe": 0.16, "GPi": 0.5, "VIM": 0.75}`` is the usual shape.
+
+    Rendering goes through VTK, which is what makes this look like an anatomical scene
+    rather than a chart: surfaces are smooth-shaded with real lighting, and transparency
+    is depth-peeled so overlapping nuclei composite in the right order. matplotlib's 3-D
+    axes can do neither, which is why the earlier version of this function produced flat
+    silhouettes that read as paper cut-outs.
+
+    Returns the RGB image as an array, trimmed to its content. VTK cannot typeset a
+    legend, so labels are not drawn into the scene; pass ``return_labels=True`` to get the
+    label-to-colour mapping and draw them with :func:`structures_panel`, where the rest of
+    the figure's type lives.
     """
+    preset = _SCENES.get(scene)
+    if preset is None:
+        raise ValueError(f"Unknown scene {scene!r}. Choose from {sorted(_SCENES)}.")
+    background = background if background is not None else preset["background"]
+    opacity = opacity if opacity is not None else preset["opacity"]
+    glass_opacity = glass_opacity if glass_opacity is not None else preset["glass_opacity"]
+    if glass is None and preset["glass_default"]:
+        glass = _template_brainmask()
+
+    if engine == "matplotlib" or (engine == "auto" and not _has_pyvista()):
+        return _render_structures_matplotlib(
+            structures, points=points, colors=colors, opacity=opacity,
+            point_color=point_color, level=level, view=view, output=output,
+        )
+
+    pv = require("pyvista")
+    import numpy as _np
+
+    if view not in _VIEWS:
+        raise ValueError(f"Unknown view {view!r}. Choose from {sorted(_VIEWS)}.")
+
+    plotter = pv.Plotter(off_screen=True, window_size=list(window_size))
+    plotter.set_background(background)
+    # Depth peeling is what makes several translucent nuclei composite correctly. Without
+    # it VTK draws them in whatever order they were added, and a structure behind another
+    # can appear in front of it.
+    try:
+        plotter.enable_depth_peeling(number_of_peels=8, occlusion_ratio=0.0)
+    except Exception:
+        pass
+
+    palette = list(colors) if colors else _STRUCTURE_COLORS
+    bounds = []
+    rendered: dict = {}
+
+    hull_bounds = None
+    if glass is not None:
+        vertices, faces = structure_mesh(glass, level=level, smooth_mm=1.4)
+        hull = _smooth_polydata(vertices, faces, iterations=40)
+        plotter.add_mesh(hull, color=preset["glass_color"], opacity=glass_opacity,
+                         specular=0.05, smooth_shading=True, show_scalar_bar=False,
+                         backface_culling=False)
+        hull_bounds = (vertices.min(axis=0), vertices.max(axis=0))
+        bounds.append(hull_bounds)
+
+    for i, (label, path) in enumerate(dict(structures).items()):
+        vertices, faces = structure_mesh(path, level=level)
+        mesh = _smooth_polydata(vertices, faces, iterations=smooth)
+        this_opacity = opacity.get(label, 0.5) if isinstance(opacity, dict) else opacity
+        plotter.add_mesh(
+            mesh, color=palette[i % len(palette)], opacity=this_opacity,
+            smooth_shading=True, specular=0.35, specular_power=18, ambient=0.22,
+            diffuse=0.85, show_scalar_bar=False,
+        )
+        rendered[label] = palette[i % len(palette)]
+        bounds.append((vertices.min(axis=0), vertices.max(axis=0)))
+
+    if trajectories is not None:
+        for line in trajectories:
+            line = _np.atleast_2d(_np.asarray(line, dtype=float))
+            if len(line) < 2:
+                continue
+            spline = pv.Spline(line, max(len(line) * 4, 40)).tube(radius=0.32, n_sides=24)
+            plotter.add_mesh(spline, color="#2b2b2b", specular=0.5, smooth_shading=True,
+                             show_scalar_bar=False)
+            bounds.append((line.min(axis=0), line.max(axis=0)))
+
+    if points is not None:
+        points = _np.atleast_2d(_np.asarray(points, dtype=float))
+        for point in points:
+            plotter.add_mesh(
+                pv.Sphere(radius=point_radius, center=point, theta_resolution=32,
+                          phi_resolution=32),
+                color=point_color, specular=0.6, specular_power=25, smooth_shading=True,
+                show_scalar_bar=False,
+            )
+        bounds.append((points.min(axis=0), points.max(axis=0)))
+
+    if not bounds:
+        raise ValueError("Nothing to render: pass at least one structure, point, or glass mask.")
+
+    frame = hull_bounds if hull_bounds is not None else (
+        _np.min([b[0] for b in bounds], axis=0), _np.max([b[1] for b in bounds], axis=0))
+    centre = (frame[0] + frame[1]) / 2.0
+    radius = float(_np.linalg.norm(frame[1] - frame[0])) or 1.0
+
+    direction, up = _VIEWS[view]
+    position = centre + _np.asarray(direction, dtype=float) * radius * 2.2
+    plotter.camera_position = [tuple(position), tuple(centre), up]
+    plotter.camera.zoom(zoom)
+
+    # Two lights rather than one: a key light gives the specular highlight that reads as a
+    # curved surface, and a dim fill keeps the far side from going black.
+    plotter.remove_all_lights()
+    plotter.add_light(pv.Light(position=tuple(centre + _np.asarray([-1.0, 1.0, 1.0]) * radius * 3),
+                               focal_point=tuple(centre), intensity=0.85))
+    plotter.add_light(pv.Light(position=tuple(centre + _np.asarray([1.0, -0.6, -0.4]) * radius * 3),
+                               focal_point=tuple(centre), intensity=0.35))
+
+    if orientation_labels:
+        _add_orientation_labels(plotter, centre, frame[1] - frame[0], view,
+                                preset["label_color"])
+
+    image = plotter.screenshot(return_img=True)
+    plotter.close()
+
+    image = _trim(image, background)
+    if output is not None:
+        from PIL import Image
+
+        path = Path(output)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        Image.fromarray(image).save(path, dpi=(300, 300))
+    if return_labels:
+        return image, rendered
+    return image
+
+
+def _trim(image, background: str, pad: int = 12):
+    """Crop a render to its content.
+
+    Framing a 3-D scene by camera distance alone leaves an unpredictable margin, and the
+    margin then differs between panels of the same figure. Cropping to the drawn content
+    and padding by a fixed number of pixels makes every panel frame the same way.
+    """
+    import numpy as _np
+    from matplotlib.colors import to_rgb
+
+    ground = _np.array([round(255 * c) for c in to_rgb(background)], dtype=int)
+    content = _np.abs(image.astype(int) - ground).sum(axis=2) > 12
+    if not content.any():
+        return image
+    rows, cols = _np.where(content)
+    r0, r1 = max(rows.min() - pad, 0), min(rows.max() + pad + 1, image.shape[0])
+    c0, c1 = max(cols.min() - pad, 0), min(cols.max() + pad + 1, image.shape[1])
+    return image[r0:r1, c0:c1]
+
+
+def structures_panel(image, labels=None, *, ax=None, title=None, figsize=(3.2, 2.8),
+                     label_size: float = 7.0):
+    """Place a 3-D render into a matplotlib axes and typeset its labels there.
+
+    Keeping the labels out of the VTK scene is what lets them match the type in every
+    other panel of the figure, and lets them be edited in a vector file afterwards.
+    """
+    import matplotlib.pyplot as plt
+
+    from .style import apply_style
+
+    apply_style()
+    if ax is None:
+        _, ax = plt.subplots(figsize=figsize)
+    ax.imshow(image)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for side in ax.spines.values():
+        side.set_visible(False)
+    if labels:
+        for i, (label, color) in enumerate(dict(labels).items()):
+            ax.text(0.015, 0.97 - i * 0.075, "\u25cf " + label, transform=ax.transAxes,
+                    color=color, fontsize=label_size, va="top", ha="left")
+    if title:
+        ax.set_title(title, fontsize=8, pad=3)
+    return ax
+
+
+def _has_pyvista() -> bool:
+    import importlib.util
+
+    return importlib.util.find_spec("pyvista") is not None
+
+
+def _render_structures_matplotlib(structures, *, points, colors, opacity, point_color,
+                                  level, view, output):
+    """A no-VTK fallback.
+
+    matplotlib's 3-D axes cannot light a surface or depth-sort transparency, so this
+    produces flat silhouettes that are readable as a schematic and should not be presented
+    as an anatomical render. Install pyvista for a figure.
+    """
+    import matplotlib.pyplot as plt
+    import numpy as _np
     from mpl_toolkits.mplot3d.art3d import Poly3DCollection
 
     from .style import apply_style
 
     apply_style()
-    import matplotlib.pyplot as plt
-
-    if ax is None:
-        figure = plt.figure(figsize=figsize)
-        ax = figure.add_subplot(111, projection="3d")
-
-    palette = colors or ["#356a86", "#9d5a76", "#3d7a5c", "#9b6f2a", "#6a5d8a"]
+    figure = plt.figure(figsize=(4.0, 3.6))
+    ax = figure.add_subplot(111, projection="3d")
+    palette = list(colors) if colors else _STRUCTURE_COLORS
     bounds = []
     for i, (label, path) in enumerate(dict(structures).items()):
         vertices, faces = structure_mesh(path, level=level)
-        collection = Poly3DCollection(
-            vertices[faces], alpha=alpha, linewidths=0,
-            facecolor=palette[i % len(palette)], edgecolor="none",
-        )
-        ax.add_collection3d(collection)
+        ax.add_collection3d(Poly3DCollection(
+            vertices[faces], alpha=opacity, linewidths=0,
+            facecolor=palette[i % len(palette)], edgecolor="none"))
         bounds.append((vertices.min(axis=0), vertices.max(axis=0)))
         ax.plot([], [], color=palette[i % len(palette)], linewidth=4, label=label)
-
     if points is not None:
-        points = np.atleast_2d(np.asarray(points, dtype=float))
-        ax.scatter(points[:, 0], points[:, 1], points[:, 2], s=14,
-                   color=point_color, depthshade=False, zorder=5)
+        points = _np.atleast_2d(_np.asarray(points, dtype=float))
+        ax.scatter(points[:, 0], points[:, 1], points[:, 2], s=14, color=point_color,
+                   depthshade=False, zorder=5)
         bounds.append((points.min(axis=0), points.max(axis=0)))
-
     if bounds:
-        low = np.min([b[0] for b in bounds], axis=0)
-        high = np.max([b[1] for b in bounds], axis=0)
-        centre, span = (low + high) / 2, float(np.max(high - low)) / 2 * 1.15
+        low = _np.min([b[0] for b in bounds], axis=0)
+        high = _np.max([b[1] for b in bounds], axis=0)
+        centre, span = (low + high) / 2, float(_np.max(high - low)) / 2 * 1.15
         for setter, c in zip((ax.set_xlim, ax.set_ylim, ax.set_zlim), centre):
             setter(c - span, c + span)
     ax.set_box_aspect((1, 1, 1))
-    ax.view_init(elev=elev, azim=azim)
-    ax.set_xlabel("x (mm)", fontsize=7)
-    ax.set_ylabel("y (mm)", fontsize=7)
-    ax.set_zlabel("z (mm)", fontsize=7)
-    ax.tick_params(labelsize=6)
+    ax.set_axis_off()
     ax.legend(frameon=False, fontsize=6.5, loc="upper left")
+    if output is not None:
+        figure.savefig(output, dpi=300, facecolor="white", bbox_inches="tight")
     return ax
 
 

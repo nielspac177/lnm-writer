@@ -30,6 +30,7 @@ from .style import resolve_cmap
 
 __all__ = [
     "Scale",
+    "surviving_fraction",
     "auto_threshold",
     "make_norm",
     "normalize_threshold",
@@ -80,6 +81,39 @@ def auto_threshold(nifti_or_values, *, percentile: float = 75.0) -> float:
             else map_values(nifti_or_values))
     nonzero = np.abs(data[np.isfinite(data) & (data != 0)])
     return float(np.percentile(nonzero, percentile)) if nonzero.size else 0.0
+
+
+def surviving_fraction(values, threshold_band) -> float:
+    """The share of non-zero voxels a threshold leaves visible.
+
+    This is the number that decides whether a figure reads as a network or as a heat
+    blanket over the whole brain. Published circuit figures typically show a few per cent
+    to about fifteen; above roughly a third, the anatomy stops showing through and the map
+    no longer looks like a localization claim.
+    """
+    values = np.asarray(values, dtype=float)
+    nonzero = values[np.isfinite(values) & (values != 0)]
+    if not nonzero.size:
+        return 0.0
+    if threshold_band is None:
+        return 1.0
+    low, high = threshold_band
+    return float(((nonzero <= low) | (nonzero >= high)).mean())
+
+
+def threshold_for_fraction(values, fraction: float = 0.15) -> float:
+    """The symmetric threshold that leaves roughly ``fraction`` of voxels visible.
+
+    Used as the default when no threshold is given, so an unthresholded map does not paint
+    the whole brain by accident. It is a display choice with no statistical meaning, and
+    a caption must say so; a threshold with a statistical meaning should be passed
+    explicitly.
+    """
+    values = np.asarray(values, dtype=float)
+    nonzero = np.abs(values[np.isfinite(values) & (values != 0)])
+    if not nonzero.size:
+        return 0.0
+    return float(np.percentile(nonzero, 100.0 * (1.0 - fraction)))
 
 
 def normalize_threshold(threshold) -> tuple[float, float] | None:
@@ -142,6 +176,20 @@ class Scale:
     vmax: float
     norm: Normalize
     threshold_band: tuple[float, float] | None
+    shown: float = 1.0
+    auto_threshold: bool = False
+
+    def coverage_note(self) -> str | None:
+        """A warning when the threshold leaves so much visible that anatomy disappears."""
+        if self.shown > 0.35:
+            return (
+                f"This threshold shows {self.shown:.0%} of non-zero voxels. Published "
+                "circuit figures usually show under 15%, and above about a third the "
+                "anatomical underlay stops showing through, so the panel reads as a heat "
+                "blanket rather than a network. Raise the threshold, or say in the caption "
+                "that the whole map is displayed deliberately."
+            )
+        return None
 
     def describe(self) -> str:
         """A caption-ready phrase for the scale, without inventing a statistic name."""
@@ -150,7 +198,9 @@ class Scale:
             low, high = self.threshold_band
             band = (f", thresholded at |{abs(high):g}|" if abs(low) == abs(high)
                     else f", thresholded below {low:g} and above {high:g}")
-        return f"scale {self.vmin:g} to {self.vmax:g}{band}"
+        auto = " (chosen for display, no statistical meaning)" if self.auto_threshold else ""
+        return (f"scale {self.vmin:g} to {self.vmax:g}{band}{auto}, "
+                f"showing {self.shown:.0%} of non-zero voxels")
 
 
 def resolve_scale(
@@ -163,12 +213,27 @@ def resolve_scale(
     percentile: float = 98.0,
     round_to: float | None = None,
     symmetric: bool = True,
+    default_fraction: float = 0.15,
 ) -> Scale:
-    """Resolve colormap, limits, and threshold band once, for every panel of one map."""
+    """Resolve colormap, limits, and threshold band once, for every panel of one map.
+
+    With no threshold given, one is chosen that leaves about ``default_fraction`` of
+    non-zero voxels visible, and flagged as a display choice. An unthresholded signed map
+    covers the whole brain in colour, which hides the anatomy and misrepresents a
+    localization result as a global one.
+    """
     resolved = resolve_cmap(cmap)
+    values = nifti if isinstance(nifti, np.ndarray) else map_values(nifti)
     vmin, vmax = _resolve_limits(
         nifti, vmin, vmax, percentile=percentile, round_to=round_to, symmetric=symmetric
     )
     if vmin < 0 < vmax and abs(vmin) != abs(vmax):
         resolved = recenter_diverging(resolved, vmin, vmax, 0.0)
-    return Scale(resolved, vmin, vmax, make_norm(vmin, vmax), normalize_threshold(threshold))
+
+    chosen = False
+    if threshold is None and default_fraction:
+        threshold = threshold_for_fraction(values, default_fraction)
+        chosen = True
+    band = normalize_threshold(threshold)
+    return Scale(resolved, vmin, vmax, make_norm(vmin, vmax), band,
+                 shown=surviving_fraction(values, band), auto_threshold=chosen)

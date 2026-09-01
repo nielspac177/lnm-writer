@@ -163,7 +163,8 @@ def flatmap_panel(
         figure, [axes], sc.cmap, sc.norm, sc.vmin, sc.vmax, threshold,
         provenance={"anatomy": "SUIT cerebellar flatmap (Diedrichsen & Zotow 2015)",
                     "sampling": f"SUITPy vol_to_surf, space={space}",
-                    "scale": sc.describe(), "source_grid": space_of(nifti)},
+                    "scale": sc.describe(),
+                    **({"WARNING": sc.coverage_note()} if sc.coverage_note() else {}), "source_grid": space_of(nifti)},
     )
     if colorbar:
         _colorbar(figure, axes, result, cbar_label)

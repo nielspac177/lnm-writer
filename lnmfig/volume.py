@@ -173,7 +173,8 @@ def montage(
         figure, [display], sc.cmap, sc.norm, sc.vmin, sc.vmax, threshold,
         provenance={"anatomy": f"{plane} slice montage",
                     "cuts": ", ".join(f"{c:g}" for c in cuts) if cuts else f"{n_cuts} automatic",
-                    "scale": sc.describe(), "source_grid": space_of(nifti)},
+                    "scale": sc.describe(),
+                    **({"WARNING": sc.coverage_note()} if sc.coverage_note() else {}), "source_grid": space_of(nifti)},
     )
     if colorbar:
         cax = figure.add_axes([0.34, 0.145, 0.32, 0.032])

@@ -69,6 +69,31 @@ Every renderer returns a `RenderResult` carrying the figure and the scale that p
 it, so `lnmfig.caption_stub(result)` can build a caption from the render rather than from
 memory.
 
+## Thresholds decide whether a figure reads as a network
+
+This is the single easiest way to produce a bad brain figure, and it is not obvious from
+looking at your own render. A signed connectivity map is dense: on a typical r-map, a
+threshold of 0.25 leaves **seventy per cent of voxels visible**, which paints most of the
+cortex and hides the anatomy underneath. The result looks like a heat blanket, not a
+localization.
+
+Published circuit figures usually show **under fifteen per cent** of non-zero voxels.
+
+`lnmfig` reports the surviving fraction on every render and warns above about a third, so
+check that line before accepting a figure:
+
+```
+scale: scale -0.7 to 0.7, thresholded at |0.55|, showing 20% of non-zero voxels
+```
+
+With no threshold given it picks one showing roughly the top fifteen per cent and labels
+it as a display choice with no statistical meaning. That is a drafting convenience. A
+figure in a paper should carry a threshold with a statistical meaning, and the caption has
+to say which kind it is.
+
+Use `--mesh fsaverage6` while you iterate on the threshold, then re-render the accepted
+one at `--mesh fsaverage`.
+
 ## What the toolkit enforces, and why
 
 **One scale, resolved once.** A cortex panel and a cerebellum panel of the same map get
@@ -114,8 +139,42 @@ a caption that lets a reader think it is has misreported the result.
 
 `lnmfig.leaddbs` reads Lead-DBS geometry **without MATLAB** wherever it can: atlases are
 one NIfTI per structure, so an isosurface gives a mesh, and electrode reconstructions are
-readable straight from the `.mat`. Rendering happens in Python, which gives a vector
-figure, a scale shared with the other panels, and a pipeline that runs in CI.
+readable straight from the `.mat`. Rendering goes through VTK, which is what makes a
+scene look anatomical rather than schematic: surfaces are smooth-shaded with real
+lighting, and transparency is depth-peeled so overlapping nuclei composite in the right
+order. matplotlib's 3-D axes can do neither.
+
+```python
+from lnmfig.leaddbs import atlas_structures, render_structures, structures_panel
+
+structures = atlas_structures("DISTAL Medium (Ewert 2017)")["lh"]
+image, labels = render_structures(
+    {k: structures[k] for k in ("VIM", "STN", "RN")},
+    view="left", scene="leaddbs",          # black ground, glass brain, orientation letters
+    points=[[-13.5, -18.0, 2.0]],          # a target or contact
+    trajectories=[[[-10, -4, 40], [-13.5, -18.0, 2.0]]],
+    return_labels=True,
+)
+structures_panel(image, labels, title="DISTAL atlas, left hemisphere")
+```
+
+Three things make it read as a Lead-DBS scene rather than a chart, and all three are
+defaults in `scene="leaddbs"`:
+
+- **The glass brain.** Structures floating with no hull have no anatomical context and
+  read as abstract blobs. The template brain mask is drawn as a faint translucent hull.
+- **Orientation letters, not a legend.** VTK cannot typeset, so the scene carries only
+  the four single letters that say which way the reader is looking. Labels with words in
+  them go in the matplotlib layer, via `structures_panel`, where they match the rest of
+  the figure's type.
+- **Per-structure opacity.** One value cannot serve a nucleus and the structure that
+  encloses it. The external pallidum wraps the internal pallidum completely, so at a
+  shared opacity the inner nucleus is invisible from every angle. Pass a mapping:
+  `opacity={"GPe": 0.14, "GPi": 0.42, "VIM": 0.8}`.
+
+Set `LEADDBS_ROOT` to the installation, or pass `root=`. An explicit root is
+authoritative: a wrong one raises rather than falling back, because rendering against a
+different template space produces a figure that looks right and is not.
 
 MATLAB is needed only for fibre tracts, which have no NIfTI equivalent. The bundled
 `matlab/lnmfig_export.m` runs under `-batch`, opens no window, and writes plain TSV.

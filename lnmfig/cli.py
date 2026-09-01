@@ -39,8 +39,11 @@ def _common(parser: argparse.ArgumentParser) -> None:
 
 def _report(result, written) -> None:
     print(f"wrote {', '.join(str(p) for p in written)}")
+    warning = (result.provenance or {}).pop("WARNING", None)
     for key, value in (result.provenance or {}).items():
         print(f"  {key}: {value}")
+    if warning:
+        print(f"\n  ! {warning}")
     width, height = result.size_inches()
     print(f"  canvas: {width:.2f} x {height:.2f} in")
 

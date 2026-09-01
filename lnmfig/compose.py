@@ -98,6 +98,7 @@ def cortex_and_cerebellum(
         provenance={"anatomy": f"inflated {mesh} cortex and SUIT cerebellar flatmap",
                     "grid": f"{'/'.join(views)} x {'/'.join(hemis)}",
                     "scale": sc.describe(),
+                    **({"WARNING": sc.coverage_note()} if sc.coverage_note() else {}),
                     "shared_scale": "cortex and cerebellum on one resolved scale",
                     "printed_size": f"{width:.2f} x {height:.2f} in "
                                     f"({spec.name}, {column} column)",

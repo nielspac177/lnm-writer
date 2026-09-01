@@ -117,6 +117,47 @@ def test_scale_describe_states_the_threshold():
     assert "thresholded at |2.5|" in described
 
 
+def test_surviving_fraction_counts_what_is_shown():
+    data = np.array([0.0, 0.1, 0.5, 1.0, -1.0, -0.2])
+    assert scale.surviving_fraction(data, (-0.4, 0.4)) == pytest.approx(3 / 5)
+    assert scale.surviving_fraction(data, None) == 1.0
+
+
+def test_a_permissive_threshold_warns():
+    """The failure this catches: a threshold that paints most of the brain."""
+    resolved = scale.resolve_scale(synthetic(), threshold=0.001)
+    assert resolved.shown > 0.9
+    note = resolved.coverage_note()
+    assert note is not None and "heat blanket" in note
+
+
+def test_a_focal_threshold_does_not_warn():
+    resolved = scale.resolve_scale(synthetic(), threshold=4.0)
+    assert resolved.shown < 0.35
+    assert resolved.coverage_note() is None
+
+
+def test_default_threshold_keeps_the_map_focal():
+    """An unthresholded signed map covers the whole brain, so a default is chosen."""
+    resolved = scale.resolve_scale(synthetic())
+    assert resolved.auto_threshold is True
+    assert resolved.shown == pytest.approx(0.15, abs=0.03)
+    assert "no statistical meaning" in resolved.describe()
+
+
+def test_an_explicit_threshold_is_not_flagged_as_chosen():
+    resolved = scale.resolve_scale(synthetic(), threshold=2.5)
+    assert resolved.auto_threshold is False
+    assert "no statistical meaning" not in resolved.describe()
+
+
+def test_threshold_for_fraction_is_monotonic():
+    values = synthetic().get_fdata()
+    strict = scale.threshold_for_fraction(values, 0.05)
+    loose = scale.threshold_for_fraction(values, 0.30)
+    assert strict > loose
+
+
 # ------------------------------------------------------------------ volume ---
 
 def test_overlap_map_counts_masks():
@@ -307,6 +348,85 @@ def test_save_does_not_crop_by_default(tmp_path):
     width_in = (float(box.group(3)) - float(box.group(1))) / 72.0
     assert width_in == pytest.approx(4.0, abs=0.02)
     plt.close(figure)
+
+
+# ---------------------------------------------------------------- leaddbs ---
+
+def test_structure_mesh_lands_in_world_millimetres(tmp_path):
+    """A mesh has to share a coordinate space with the electrode points drawn beside it."""
+    pytest.importorskip("skimage")
+    from lnmfig import leaddbs
+
+    volume_data = np.zeros((40, 48, 40))
+    volume_data[18:24, 20:26, 18:24] = 1.0
+    path = tmp_path / "structure.nii.gz"
+    nib.save(nib.Nifti1Image(volume_data, MNI_AFFINE), path)
+
+    vertices, faces = leaddbs.structure_mesh(path)
+    centre = vertices.mean(axis=0)
+    # Voxel (21, 23, 21) through the affine.
+    expected = MNI_AFFINE[:3, :3] @ np.array([20.5, 22.5, 20.5]) + MNI_AFFINE[:3, 3]
+    assert centre == pytest.approx(expected, abs=1.5)
+    assert len(faces) > 100
+
+
+def test_write_stl_roundtrips(tmp_path):
+    pytest.importorskip("skimage")
+    from lnmfig import leaddbs
+
+    volume_data = np.zeros((30, 30, 30))
+    volume_data[10:20, 10:20, 10:20] = 1.0
+    source = tmp_path / "cube.nii.gz"
+    nib.save(nib.Nifti1Image(volume_data, MNI_AFFINE), source)
+
+    vertices, faces = leaddbs.structure_mesh(source)
+    path = leaddbs.write_stl(vertices, faces, tmp_path / "cube.stl")
+    # 80-byte header, a 4-byte count, then 50 bytes per triangle.
+    assert path.stat().st_size == 84 + 50 * len(faces)
+    assert path.read_bytes()[:6] == b"lnmfig"
+
+
+def test_unknown_scene_and_view_are_rejected():
+    from lnmfig import leaddbs
+
+    with pytest.raises(ValueError, match="Unknown scene"):
+        leaddbs.render_structures({}, scene="nope")
+    with pytest.raises(ValueError, match="Unknown view"):
+        leaddbs.render_structures({}, view="sideways", scene="bare")
+
+
+def test_explicit_root_is_authoritative():
+    """Falling back to another install would render against a different template space."""
+    from lnmfig import leaddbs
+
+    with pytest.raises(FileNotFoundError, match="not a Lead-DBS installation"):
+        leaddbs.find_leaddbs("/nonexistent/leaddbs")
+
+
+def test_search_reports_where_it_looked(monkeypatch, tmp_path):
+    from lnmfig import leaddbs
+
+    monkeypatch.delenv("LEADDBS_ROOT", raising=False)
+    monkeypatch.setattr(Path, "home", staticmethod(lambda: tmp_path))
+    with pytest.raises(FileNotFoundError, match="Tried:"):
+        leaddbs.find_leaddbs()
+
+
+def test_leaddbs_root_env_is_honoured(monkeypatch, tmp_path):
+    from lnmfig import leaddbs
+
+    (tmp_path / "templates" / "space").mkdir(parents=True)
+    monkeypatch.setenv("LEADDBS_ROOT", str(tmp_path))
+    assert leaddbs.find_leaddbs() == tmp_path
+
+
+def test_trim_crops_to_content():
+    from lnmfig.leaddbs import _trim
+
+    image = np.zeros((100, 100, 3), dtype=np.uint8)
+    image[40:60, 30:50] = 255
+    trimmed = _trim(image, "black", pad=2)
+    assert trimmed.shape[0] == 24 and trimmed.shape[1] == 24
 
 
 # ------------------------------------------------- optional renderers ------

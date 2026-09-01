@@ -176,7 +176,8 @@ def surface_panel(
         provenance={"anatomy": f"inflated {mesh} cortex, sulcal-depth shaded",
                     "projection": "vol_to_surf, white to pial",
                     "grid": f"{'/'.join(views)} x {'/'.join(hemis)}",
-                    "scale": sc.describe(), "source_grid": space_of(nifti)},
+                    "scale": sc.describe(),
+                    **({"WARNING": sc.coverage_note()} if sc.coverage_note() else {}), "source_grid": space_of(nifti)},
     )
     if colorbar:
         _colorbar(figure, result, cbar_label)

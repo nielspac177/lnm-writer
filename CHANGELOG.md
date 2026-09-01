@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1
+
+Fixes both figures that looked wrong.
+
+- **Thresholds.** A signed r-map thresholded at 0.25 leaves 70% of voxels visible, which
+  paints the cortex and hides the anatomy. Every render now reports the surviving
+  fraction and warns above about a third, and an omitted threshold defaults to roughly
+  the top 15%, labelled as a display choice with no statistical meaning.
+- **3-D structure rendering** moved from matplotlib to VTK. matplotlib's 3-D axes cannot
+  light a surface or depth-sort transparency, so the previous version produced flat
+  silhouettes that read as paper cut-outs. Adds scene presets, a translucent glass brain,
+  orientation letters, per-structure opacity for enclosing structures, content-trimmed
+  framing, and a matplotlib layer for typeset labels.
+- `find_leaddbs` no longer carries machine-specific fallback paths, and an explicit root
+  is authoritative rather than a hint.
+
 ## 0.2.0
 
 Adds the figure layer.
