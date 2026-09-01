@@ -1,0 +1,344 @@
+"""Tests for lnmfig.
+
+Everything that needs no optional dependency runs everywhere. The renderers that need
+nilearn or SUITPy are skipped when those are absent rather than failing, so the suite is
+useful in a minimal environment and still covers the renderers in a full one.
+
+Synthetic volumes are used rather than real maps, so the suite carries no data and no
+patient information.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib
+import nibabel as nib
+import numpy as np
+import pytest
+
+matplotlib.use("Agg")
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from lnmfig import audit, caption, io, panels, scale, stats, style, volume  # noqa: E402
+
+MNI_AFFINE = np.array([[-2.0, 0, 0, 90], [0, 2.0, 0, -126], [0, 0, 2.0, -72], [0, 0, 0, 1]])
+
+
+def synthetic(seed=0, shape=(40, 48, 40), signed=True):
+    rng = np.random.default_rng(seed)
+    data = rng.normal(0, 1.0, shape)
+    data[12:20, 14:22, 12:20] += 6.0          # a positive blob
+    if signed:
+        data[24:30, 26:32, 20:26] -= 5.0      # and a negative one
+    data[np.abs(data) < 0.4] = 0.0
+    return nib.Nifti1Image(data, MNI_AFFINE)
+
+
+def binary_mask(seed, shape=(40, 48, 40)):
+    rng = np.random.default_rng(seed)
+    data = np.zeros(shape)
+    x, y, z = rng.integers(8, 28, 3)
+    data[x:x + 6, y:y + 6, z:z + 6] = 1.0
+    data[14:18, 16:20, 14:18] = 1.0           # a shared core in every mask
+    return nib.Nifti1Image(data, MNI_AFFINE)
+
+
+# ------------------------------------------------------------------- style ---
+
+def test_colormaps_hide_subthreshold():
+    """A sub-threshold voxel must be transparent, not painted a neutral colour."""
+    assert style.lnm_cold_hot.get_bad()[3] == 0.0
+    assert style.LEAD_DIV.get_bad()[3] == 0.0
+
+
+def test_lead_div_step_sits_exactly_at_zero():
+    """The Lead-DBS pair meets at a step; off-centre it puts mud where zero is."""
+    below = style.LEAD_DIV(0.4999)
+    above = style.LEAD_DIV(0.5001)
+    assert below[2] > below[0]          # cool side is blue-dominant
+    assert above[0] > above[2]          # warm side is red-dominant
+
+
+def test_resolve_cmap_rejects_unknown_with_guidance():
+    with pytest.raises(ValueError, match="Built in"):
+        style.resolve_cmap("not-a-colormap")
+
+
+def test_journal_widths_and_unknown_key():
+    nature = style.journal("nature")
+    assert nature.width("double") == pytest.approx(180 / 25.4)
+    assert nature.min_dpi == 300
+    with pytest.raises(ValueError, match="Known:"):
+        style.journal("nope")
+    with pytest.raises(ValueError, match="one_half"):
+        style.journal("nature").width("one_half")
+
+
+# ------------------------------------------------------------------- scale ---
+
+def test_symmetric_limits_are_symmetric_and_rounded():
+    low, high = scale.symmetric_limits(synthetic())
+    assert low == -high
+    assert high == pytest.approx(round(high, 6))
+
+
+def test_symmetric_limits_scale_to_magnitude():
+    """Rounding must not flatten a small-valued map to zero."""
+    small = nib.Nifti1Image(synthetic().get_fdata() * 0.01, MNI_AFFINE)
+    low, high = scale.symmetric_limits(small)
+    assert 0 < high < 0.5
+
+
+def test_threshold_band_symmetric_and_asymmetric():
+    assert scale.normalize_threshold(2.5) == (-2.5, 2.5)
+    assert scale.normalize_threshold((0.7, -1.0)) == (-1.0, 0.7)
+    assert scale.normalize_threshold(None) is None
+
+
+def test_asymmetric_limits_recenter_the_colormap():
+    """Zero must render as the neutral colour even when the limits are asymmetric."""
+    resolved = scale.resolve_scale(synthetic(), vmin=-2, vmax=6)
+    assert "recentered" in resolved.cmap.name
+    # Zero sits at 0.25 of the range; after recentring it must show the map's midpoint.
+    assert resolved.cmap(0.25) == pytest.approx(style.lnm_cold_hot(0.5), abs=0.02)
+
+
+def test_symmetric_limits_leave_the_colormap_alone():
+    resolved = scale.resolve_scale(synthetic(), vmin=-4, vmax=4)
+    assert "recentered" not in resolved.cmap.name
+
+
+def test_scale_describe_states_the_threshold():
+    described = scale.resolve_scale(synthetic(), threshold=2.5).describe()
+    assert "thresholded at |2.5|" in described
+
+
+# ------------------------------------------------------------------ volume ---
+
+def test_overlap_map_counts_masks():
+    masks = [binary_mask(i) for i in range(5)]
+    counts = volume.overlap_map(masks)
+    assert counts.get_fdata().max() == 5.0     # the shared core is in every mask
+    summary = volume.overlap_fraction(counts, n=5)
+    assert summary["as_reported"] == "5/5 (100%)"
+
+
+def test_overlap_map_as_fraction():
+    counts = volume.overlap_map([binary_mask(i) for i in range(4)], as_fraction=True)
+    assert counts.get_fdata().max() == pytest.approx(1.0)
+
+
+def test_overlap_map_refuses_a_grid_mismatch():
+    """Resampling a binary lesion mask changes what 'this voxel was damaged' means."""
+    other = nib.Nifti1Image(np.zeros((20, 20, 20)), np.eye(4))
+    with pytest.raises(ValueError, match="Grid mismatch"):
+        volume.overlap_map([binary_mask(0), other])
+
+
+def test_overlap_map_needs_input():
+    with pytest.raises(ValueError, match="at least one"):
+        volume.overlap_map([])
+
+
+# ------------------------------------------------------------------- stats ---
+
+@pytest.mark.parametrize(
+    "value,expected",
+    [(0.0004, "P<.001"), (0.003, "P=.003"), (0.0312, "P=.03"), (0.995, "P>.99")],
+)
+def test_format_p_follows_ama(value, expected):
+    assert stats.format_p(value) == expected
+
+
+def test_format_p_plain_keeps_the_leading_zero():
+    assert stats.format_p(0.0312, style="plain") == "p = 0.03"
+    assert stats.format_p(0.0004, style="plain") == "p < 0.001"
+
+
+def test_prediction_scatter_needs_enough_points():
+    with pytest.raises(ValueError, match="at least 3"):
+        stats.prediction_scatter([1.0], [2.0])
+
+
+def test_prediction_scatter_draws():
+    rng = np.random.default_rng(1)
+    x = rng.normal(size=40)
+    ax = stats.prediction_scatter(x, 2 * x + rng.normal(size=40), rho=0.82, p=0.001,
+                                  ci=(0.68, 0.90))
+    assert any("0.82" in t.get_text() for t in ax.texts)
+
+
+def test_permutation_null_p_is_never_zero():
+    """A permutation p is bounded below by 1/(n+1); zero is not a possible value."""
+    rng = np.random.default_rng(2)
+    ax = stats.permutation_null(rng.normal(0, 0.1, 1000), observed=5.0)
+    assert any("permutations" in t.get_text() for t in ax.texts)
+    assert not any("p = 0.000" in t.get_text() for t in ax.texts)
+
+
+def test_forest_rejects_ragged_input():
+    with pytest.raises(ValueError, match="same length"):
+        stats.forest(["a", "b"], [1.0], [0.5], [1.5])
+
+
+def test_forest_marker_fill_encodes_significance():
+    ax = stats.forest(["excludes", "includes"], [1.0, 0.1], [0.5, -0.4], [1.5, 0.6])
+    fills = [line.get_markerfacecolor() for line in ax.lines if line.get_marker() == "o"]
+    assert len(fills) == 2 and fills[0] != fills[1]
+
+
+# ----------------------------------------------------------------- caption ---
+
+def test_caption_stub_lists_every_placeholder():
+    stub = caption.caption_stub(figure_number="3")
+    assert stub["caption"].startswith("**Figure 3.**")
+    assert len(stub["placeholders"]) >= 7
+    for token in ("[THRESHOLD]", "[CORRECTION]", "[TEMPLATE]", "[TEST]", "[N]"):
+        assert token in stub["caption"]
+
+
+def test_caption_stub_uses_supplied_facts():
+    stub = caption.caption_stub(
+        what="Lesions map to one network", statistic="connectivity (t)",
+        correction="voxel-wise FWE-corrected p < 0.05", template="MNI152 at 2 mm",
+        test="two-sided two-sample t-test", n="14 lesion cases",
+        panels={"A": "lesion locations"}, abbreviations={"FWE": "family-wise error"},
+    )
+    assert "[TEST]" not in stub["caption"]
+    assert "family-wise error" in stub["caption"]
+
+
+def test_missing_elements_finds_a_thin_caption():
+    missing = caption.missing_elements("Figure 1. The network.")
+    assert {"threshold", "correction", "test", "template", "n"} <= set(missing)
+
+
+# ------------------------------------------------------------------- audit ---
+
+def test_audit_flags_low_resolution(tmp_path):
+    import matplotlib.pyplot as plt
+
+    figure = plt.figure(figsize=(3.0, 2.0))
+    path = tmp_path / "low.png"
+    figure.savefig(path, dpi=72)
+    plt.close(figure)
+
+    report = audit.audit_figure(path, journal_key="nature", column="double")
+    checks = {f["check"] for f in report["findings"]}
+    assert "dpi" in checks
+    assert report["counts"]["blocking"] >= 1
+
+
+def test_audit_accepts_a_correctly_authored_figure(tmp_path):
+    import matplotlib.pyplot as plt
+
+    spec = style.journal("nature")
+    figure = plt.figure(figsize=(spec.width("double"), 3.0))
+    figure.add_subplot(111).plot([0, 1], [0, 1])
+    path = tmp_path / "good.pdf"
+    figure.savefig(path, dpi=300)
+    plt.close(figure)
+
+    report = audit.audit_figure(path, journal_key="nature", column="double")
+    assert report["counts"]["blocking"] == 0
+    assert report["facts"]["width_in"] == pytest.approx(spec.width("double"), abs=0.02)
+
+
+def test_audit_rejects_an_unknown_extension(tmp_path):
+    path = tmp_path / "notes.txt"
+    path.write_text("not a figure")
+    with pytest.raises(ValueError, match="Cannot audit"):
+        audit.audit_figure(path)
+
+
+def test_audit_missing_file():
+    with pytest.raises(FileNotFoundError):
+        audit.audit_figure("/nonexistent/figure.png")
+
+
+def test_audit_checks_the_caption_too(tmp_path):
+    import matplotlib.pyplot as plt
+
+    figure = plt.figure(figsize=(style.journal("brain").width("double"), 3.0))
+    path = tmp_path / "fig.pdf"
+    figure.savefig(path, dpi=300)
+    plt.close(figure)
+
+    report = audit.audit_figure(path, journal_key="brain", caption="Figure 1. A network.")
+    checks = {f["check"] for f in report["findings"]}
+    assert "caption:threshold" in checks and "caption:correction" in checks
+
+
+# ------------------------------------------------------------------ panels ---
+
+def test_spatial_similarity_reports_its_caveat():
+    result = panels.spatial_similarity(synthetic(0), synthetic(0))
+    assert result["r"] == pytest.approx(1.0, abs=1e-9)
+    assert "smooth maps correlate by construction" in result["caveat"]
+
+
+def test_spatial_similarity_refuses_a_grid_mismatch():
+    other = nib.Nifti1Image(np.zeros((10, 10, 10)), np.eye(4))
+    with pytest.raises(ValueError, match="Grid mismatch"):
+        panels.spatial_similarity(synthetic(), other)
+
+
+# --------------------------------------------------------------------- io ---
+
+def test_space_of_describes_the_grid():
+    assert io.space_of(synthetic()) == "40x48x40 at 2x2x2 mm"
+
+
+def test_save_does_not_crop_by_default(tmp_path):
+    """bbox_inches='tight' silently changes the authored width, so it is off by default."""
+    import matplotlib.pyplot as plt
+
+    figure = plt.figure(figsize=(4.0, 3.0))
+    result = io.RenderResult(figure)
+    written = result.save(tmp_path / "canvas", formats=("pdf",), dpi=300)
+    raw = Path(written[0]).read_bytes()
+    import re
+
+    box = re.search(rb"/MediaBox\s*\[\s*([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)", raw)
+    width_in = (float(box.group(3)) - float(box.group(1))) / 72.0
+    assert width_in == pytest.approx(4.0, abs=0.02)
+    plt.close(figure)
+
+
+# ------------------------------------------------- optional renderers ------
+
+nilearn = pytest.importorskip("nilearn", reason="surface rendering needs nilearn")
+
+
+def test_montage_renders(tmp_path):
+    result = volume.montage(synthetic(), threshold=2.0, plane="axial", n_cuts=3,
+                            background=False, cbar_label="t")
+    written = result.save(tmp_path / "montage", formats=("png",))
+    assert written[0].exists() and written[0].stat().st_size > 5000
+    assert "thresholded" in result.provenance["scale"]
+    result.close()
+
+
+def test_glass_overlap_reports_the_peak(tmp_path):
+    result = volume.glass_overlap([binary_mask(i) for i in range(4)], n=4)
+    assert result.provenance["peak"] == "4/4 (100%)"
+    result.save(tmp_path / "overlap", formats=("png",))
+    result.close()
+
+
+def test_cli_montage_runs(tmp_path):
+    source = tmp_path / "map.nii.gz"
+    nib.save(synthetic(), source)
+    completed = subprocess.run(
+        [sys.executable, "-m", "lnmfig.cli", "montage", str(source),
+         "-o", str(tmp_path / "cli"), "--threshold", "2", "--formats", "png"],
+        capture_output=True, text=True,
+        cwd=str(Path(__file__).resolve().parents[1]),
+    )
+    assert completed.returncode == 0, completed.stderr
+    assert (tmp_path / "cli.png").exists()
+    assert "scale" in completed.stdout

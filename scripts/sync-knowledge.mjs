@@ -34,7 +34,7 @@ const SKILL_FILES = {
     "designs.json",
   ],
   "lnm-review": ["study-designs.md", "statistics.md", "checklists.json", "limitations.json", "audit-rules.json"],
-  "lnm-figures": ["figures.md", "statistics.md"],
+  "lnm-figures": ["figures.md", "statistics.md", "figure-plans.json", "journals.json"],
 };
 
 const problems = [];

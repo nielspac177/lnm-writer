@@ -1,0 +1,359 @@
+{
+  "_note": "Figure sequences follow the conventions documented in knowledge/figures.md. Panels marked required are the ones reviewers of that design expect to see; optional ones strengthen the paper.",
+  "sequences": {
+    "lnm": [
+      {
+        "figure": 1,
+        "title": "Inputs and method",
+        "required": true,
+        "panels": [
+          "A: causal sites traced on the template, numbered if the cohort is small",
+          "B: method cartoon, one site becoming a connectivity map becoming an overlap"
+        ],
+        "why": "The cartoon is a genre obligation. It is what lets a reader outside the subfield follow every figure after it.",
+        "tools": [
+          "lnmfig overlap",
+          "hand-drawn or vector schematic"
+        ]
+      },
+      {
+        "figure": 2,
+        "title": "Core result, sensitivity beside specificity",
+        "required": true,
+        "panels": [
+          "A: representative sites",
+          "B: their individual networks",
+          "C: sensitivity, the overlap map, captioned with the fraction",
+          "D: specificity, the group contrast, captioned with the correction"
+        ],
+        "why": "Separating the claim from its control across two figures is the wrong emphasis, and reviewers read them as a pair.",
+        "tools": [
+          "lnmfig montage",
+          "lnmfig surface"
+        ]
+      },
+      {
+        "figure": 3,
+        "title": "Robustness grid",
+        "required": true,
+        "panels": [
+          "control cohort crossed with statistical test",
+          "alternative thresholds",
+          "homogeneous subset"
+        ],
+        "why": "The threshold and the control choice are free parameters. This figure is where you show the result does not depend on them.",
+        "tools": [
+          "lnmfig montage"
+        ]
+      },
+      {
+        "figure": 4,
+        "title": "The derived network",
+        "required": true,
+        "panels": [
+          "the network, with the input sites shown falling inside it"
+        ],
+        "why": "Where containment is true by construction, the caption must say so.",
+        "tools": [
+          "lnmfig whole-brain",
+          "lnmfig surface",
+          "lnmfig flatmap"
+        ]
+      },
+      {
+        "figure": 5,
+        "title": "Translational or convergence figure",
+        "required": false,
+        "panels": [
+          "treatment targets or independent coordinates against the circuit"
+        ],
+        "why": "Agreement with something that was not part of the analysis is what turns a statistical peak into a claim about the brain.",
+        "tools": [
+          "lnmfig convergence"
+        ]
+      }
+    ],
+    "dbs-network": [
+      {
+        "figure": 1,
+        "title": "Pipeline schematic",
+        "required": true,
+        "panels": [
+          "localization, stimulation volume, connectivity, model"
+        ],
+        "why": "Readers expect the pipeline before the results.",
+        "tools": [
+          "vector schematic"
+        ]
+      },
+      {
+        "figure": 2,
+        "title": "Sites in standard space",
+        "required": true,
+        "panels": [
+          "reconstructions with atlas structures, coloured by cohort or target"
+        ],
+        "why": "Where the sites are bounds what the map could possibly have found.",
+        "tools": [
+          "lnmfig atlas",
+          "lnmfig mesh",
+          "lnmfig.leaddbs.render_structures"
+        ]
+      },
+      {
+        "figure": 3,
+        "title": "Optimal connectivity profile",
+        "required": true,
+        "panels": [
+          "A: the R-map on cortex and cerebellum",
+          "B: predicted against empirical, with the confidence band"
+        ],
+        "why": "A correlation coefficient hides leverage; in cohorts this size one patient often carries the result.",
+        "tools": [
+          "lnmfig whole-brain",
+          "lnmfig.stats.prediction_scatter"
+        ]
+      },
+      {
+        "figure": 4,
+        "title": "Validation",
+        "required": true,
+        "panels": [
+          "cross-validated scatter",
+          "cross-cohort prediction",
+          "out-of-sample cohort"
+        ],
+        "why": "In-sample fit is a property of the model. This figure carries the claim.",
+        "tools": [
+          "lnmfig.stats.prediction_scatter",
+          "lnmfig.stats.permutation_null"
+        ]
+      },
+      {
+        "figure": 5,
+        "title": "Comparison with published targets",
+        "required": false,
+        "panels": [
+          "your peak against previously published coordinates, with distances"
+        ],
+        "why": "It is what makes the result usable by the next group.",
+        "tools": [
+          "lnmfig.stats.forest",
+          "lnmfig.leaddbs.render_structures"
+        ]
+      }
+    ],
+    "dbs-sweetspot": [
+      {
+        "figure": 1,
+        "title": "Pipeline schematic",
+        "required": true,
+        "panels": [
+          "localization and modelling steps"
+        ],
+        "why": "Readers expect the pipeline before the results.",
+        "tools": [
+          "vector schematic"
+        ]
+      },
+      {
+        "figure": 2,
+        "title": "Electrode positions and coverage",
+        "required": true,
+        "panels": [
+          "reconstructions with atlas nuclei",
+          "the coverage or N-image map"
+        ],
+        "why": "The map is only readable where enough stimulation volumes sampled the voxel, and the coverage map is what bounds it.",
+        "tools": [
+          "lnmfig overlap --save-counts",
+          "lnmfig.leaddbs.render_structures"
+        ]
+      },
+      {
+        "figure": 3,
+        "title": "Sweet spot",
+        "required": true,
+        "panels": [
+          "three orthogonal views with the centre of gravity marked"
+        ],
+        "why": "Report the peak twice: as a coordinate and in words relative to named nuclei.",
+        "tools": [
+          "lnmfig montage --plane ortho"
+        ]
+      },
+      {
+        "figure": 4,
+        "title": "Validation and comparison",
+        "required": true,
+        "panels": [
+          "cross-validated scatter",
+          "your peak against published targets"
+        ],
+        "why": "A sweet spot built from outcomes and tested on those outcomes is circular.",
+        "tools": [
+          "lnmfig.stats.prediction_scatter",
+          "lnmfig.stats.forest"
+        ]
+      }
+    ],
+    "convergent": [
+      {
+        "figure": 1,
+        "title": "Sources becoming maps becoming convergence",
+        "required": true,
+        "panels": [
+          "one branch per causal source, meeting at the convergence step"
+        ],
+        "why": "The design is the contribution, so the schematic carries more weight here than in any other design.",
+        "tools": [
+          "vector schematic"
+        ]
+      },
+      {
+        "figure": 2,
+        "title": "Map from source one",
+        "required": true,
+        "panels": [
+          "the map, with its sensitivity and specificity"
+        ],
+        "why": "Each arm has to stand on its own before convergence means anything.",
+        "tools": [
+          "lnmfig whole-brain"
+        ]
+      },
+      {
+        "figure": 3,
+        "title": "Map from source two",
+        "required": true,
+        "panels": [
+          "the map, built by the identical pipeline"
+        ],
+        "why": "Any pipeline difference becomes an alternative explanation for agreement or disagreement.",
+        "tools": [
+          "lnmfig whole-brain"
+        ]
+      },
+      {
+        "figure": 4,
+        "title": "Convergence",
+        "required": true,
+        "panels": [
+          "the second map overlaid on the first, not beside it",
+          "the similarity statistic against its null",
+          "the map-to-outcome scatter",
+          "the conjunction or agreement map"
+        ],
+        "why": "This panel is the paper's argument. Build it so the convergence is visible before the statistic is read.",
+        "tools": [
+          "lnmfig convergence --similarity",
+          "lnmfig.stats.permutation_null",
+          "lnmfig.stats.prediction_scatter"
+        ]
+      },
+      {
+        "figure": 5,
+        "title": "Out-of-sample validation",
+        "required": false,
+        "panels": [
+          "the held-out cohort's scatter"
+        ],
+        "why": "A cohort withheld from the start, different in kind, is the strongest claim this design can make.",
+        "tools": [
+          "lnmfig.stats.prediction_scatter"
+        ]
+      }
+    ],
+    "vlsm": [
+      {
+        "figure": 1,
+        "title": "Lesion distribution and coverage",
+        "required": true,
+        "panels": [
+          "lesion overlap",
+          "the coverage or power map"
+        ],
+        "why": "Voxels damaged in too few patients cannot be tested, and a null there is not evidence of absence.",
+        "tools": [
+          "lnmfig overlap --save-counts"
+        ]
+      },
+      {
+        "figure": 2,
+        "title": "Lesion-symptom map",
+        "required": true,
+        "panels": [
+          "significant voxels with the correction named in the caption"
+        ],
+        "why": "",
+        "tools": [
+          "lnmfig montage"
+        ]
+      },
+      {
+        "figure": 3,
+        "title": "Covariate and sensitivity analyses",
+        "required": false,
+        "panels": [
+          "the result with lesion volume modelled"
+        ],
+        "why": "Volume drives spurious localization along vascular territory.",
+        "tools": [
+          "lnmfig montage"
+        ]
+      }
+    ],
+    "coordinate-network": [
+      {
+        "figure": 1,
+        "title": "Included studies and coordinate distribution",
+        "required": true,
+        "panels": [
+          "seeds on a glass brain",
+          "study selection flow"
+        ],
+        "why": "The seeds are the whole study.",
+        "tools": [
+          "lnmfig overlap"
+        ]
+      },
+      {
+        "figure": 2,
+        "title": "Network sensitivity and specificity",
+        "required": true,
+        "panels": [
+          "the shared network",
+          "the contrast against control coordinates"
+        ],
+        "why": "Peak coordinates cluster in well-connected, frequently reported regions.",
+        "tools": [
+          "lnmfig whole-brain",
+          "lnmfig montage"
+        ]
+      },
+      {
+        "figure": 3,
+        "title": "Robustness to seed radius",
+        "required": true,
+        "panels": [
+          "the network at two or more radii"
+        ],
+        "why": "A peak coordinate is a point; the sphere around it is an assumption.",
+        "tools": [
+          "lnmfig whole-brain"
+        ]
+      }
+    ]
+  },
+  "caption_elements": {
+    "panels": "what each panel shows, by letter",
+    "statistic": "the statistic the colour scale encodes, with units",
+    "threshold": "the display threshold",
+    "correction": "the multiple comparison correction, or that none was applied",
+    "template": "the template and voxel size",
+    "test": "the statistical test and its sidedness",
+    "n": "the sample size behind the panel",
+    "band": "what any shaded band or error bar represents",
+    "abbreviations": "every abbreviation expanded"
+  }
+}

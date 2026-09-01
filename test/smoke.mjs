@@ -69,7 +69,7 @@ await client.connect(transport);
 console.log("\n== discovery ==");
 const { tools } = await client.listTools();
 const names = tools.map((t) => t.name).sort();
-check(`9 tools registered (${names.length})`, names.length === 9, names.join(", "));
+check(`11 tools registered (${names.length})`, names.length === 11, names.join(", "));
 check("all tools prefixed lnm_", names.every((n) => n.startsWith("lnm_")));
 check("all tools have descriptions over 200 chars",
   tools.every((t) => (t.description ?? "").length > 200),
@@ -207,6 +207,62 @@ check("audit orders blocking findings first",
 
 const auditShort = await client.callTool({ name: "lnm_audit_manuscript", arguments: { manuscript: "too short" } });
 check("audit refuses text under 120 words", auditShort.structuredContent?.error === "too_short");
+
+console.log("\n== figures ==");
+const plan = await client.callTool({
+  name: "lnm_figure_plan",
+  arguments: { design: "convergent", journal: "nature", column: "double" },
+});
+check("lnm_figure_plan sizes to the journal column",
+  plan.structuredContent?.width_mm === 180 && plan.structuredContent?.min_dpi === 300,
+  JSON.stringify({ w: plan.structuredContent?.width_mm, d: plan.structuredContent?.min_dpi }));
+check("lnm_figure_plan returns the convergence figure",
+  (plan.structuredContent?.figures ?? []).some((f) => /convergence/i.test(f.title)));
+check("lnm_figure_plan states the minimum pixel width",
+  (plan.structuredContent?.min_pixels_wide ?? 0) > 2000,
+  String(plan.structuredContent?.min_pixels_wide));
+
+const badJournal = await client.callTool({
+  name: "lnm_figure_plan", arguments: { design: "lnm", journal: "nope" },
+});
+check("lnm_figure_plan rejects an unknown journal with the list",
+  textOf(badJournal).includes("Known:"));
+
+const badColumn = await client.callTool({
+  name: "lnm_figure_plan", arguments: { design: "lnm", journal: "science", column: "one_half" },
+});
+check("lnm_figure_plan reports a column the journal does not have",
+  badColumn.structuredContent?.error === "unknown_column",
+  textOf(badColumn).slice(0, 80));
+
+const thinCaption = await client.callTool({
+  name: "lnm_caption_check",
+  arguments: { caption: "Figure 2. The tremor network derived from beneficial lesions." },
+});
+const capMissing = (thinCaption.structuredContent?.missing ?? []).map((m) => m.element);
+for (const element of ["threshold", "correction", "test", "template", "n"]) {
+  check(`caption check flags missing ${element}`, capMissing.includes(element), capMissing.join(","));
+}
+check("caption check grades threshold and correction as blocking",
+  thinCaption.structuredContent?.counts?.blocking === 2,
+  JSON.stringify(thinCaption.structuredContent?.counts));
+
+const fullCaption = await client.callTool({
+  name: "lnm_caption_check",
+  arguments: {
+    caption:
+      "Figure 2. Lesions causing tremor relief map to a common network. (A) The 11 lesion " +
+      "locations traced on the MNI152 template at 2 mm. (B) Overlap of thresholded lesion " +
+      "networks; colour encodes the number of lesions connected to each voxel, thresholded " +
+      "at T = 7 (voxel-wise FWE-corrected p < 10-6). (C) Specificity against 30 control " +
+      "lesions, two-sided two-sample t-test, FWE-corrected p < 0.05. Based on n = 11 cases. " +
+      "Shaded bands show 95% confidence intervals. Abbreviations: FWE, family-wise error; " +
+      "VIM, ventral intermediate nucleus.",
+  },
+});
+check("caption check passes a complete caption",
+  fullCaption.structuredContent?.counts?.blocking === 0,
+  JSON.stringify(fullCaption.structuredContent?.missing?.map((m) => m.element)));
 
 console.log("\n== resources and prompts ==");
 const doc = await client.readResource({ uri: "lnm://guidance/figures" });

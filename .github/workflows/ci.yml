@@ -18,3 +18,14 @@ jobs:
         run: npm run check
       - name: End-to-end MCP smoke test
         run: node test/smoke.mjs
+
+  figure-toolkit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e '.[all]' pytest scikit-image
+      - name: Figure toolkit tests
+        run: pytest tests/ -q

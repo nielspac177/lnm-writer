@@ -1,0 +1,127 @@
+{
+  "_note": "Figure widths in mm from journal author guides. Verify against the current guide before submission; journals revise them. min_font_pt is the smallest permitted type size at final printed size.",
+  "journals": {
+    "nature": {
+      "name": "Nature / Nature Communications",
+      "single": 88,
+      "double": 180,
+      "min_font_pt": 5,
+      "min_dpi": 300,
+      "formats": [
+        "pdf",
+        "eps",
+        "ai",
+        "tiff"
+      ]
+    },
+    "science": {
+      "name": "Science",
+      "single": 55,
+      "double": 114,
+      "triple": 183,
+      "min_font_pt": 6,
+      "min_dpi": 300,
+      "formats": [
+        "pdf",
+        "eps",
+        "ai"
+      ]
+    },
+    "cell": {
+      "name": "Cell Press",
+      "single": 85,
+      "one_half": 114,
+      "double": 174,
+      "min_font_pt": 6,
+      "min_dpi": 300,
+      "formats": [
+        "pdf",
+        "ai",
+        "tiff"
+      ]
+    },
+    "jama": {
+      "name": "JAMA",
+      "single": 86,
+      "double": 178,
+      "min_font_pt": 6,
+      "min_dpi": 300,
+      "formats": [
+        "pdf",
+        "eps",
+        "tiff"
+      ]
+    },
+    "brain": {
+      "name": "Brain (OUP)",
+      "single": 84,
+      "double": 174,
+      "min_font_pt": 6,
+      "min_dpi": 300,
+      "formats": [
+        "tiff",
+        "eps",
+        "pdf"
+      ]
+    },
+    "annals": {
+      "name": "Annals of Neurology",
+      "single": 84,
+      "double": 174,
+      "min_font_pt": 6,
+      "min_dpi": 300,
+      "formats": [
+        "tiff",
+        "eps"
+      ]
+    },
+    "neuroimage": {
+      "name": "NeuroImage (Elsevier)",
+      "single": 90,
+      "one_half": 140,
+      "double": 190,
+      "min_font_pt": 6,
+      "min_dpi": 300,
+      "formats": [
+        "tiff",
+        "eps",
+        "pdf"
+      ]
+    },
+    "neurology": {
+      "name": "Neurology (AAN)",
+      "single": 86,
+      "double": 178,
+      "min_font_pt": 6,
+      "min_dpi": 300,
+      "formats": [
+        "tiff",
+        "eps",
+        "pdf"
+      ]
+    },
+    "movement": {
+      "name": "Movement Disorders",
+      "single": 84,
+      "double": 174,
+      "min_font_pt": 6,
+      "min_dpi": 300,
+      "formats": [
+        "tiff",
+        "eps"
+      ]
+    },
+    "generic": {
+      "name": "Generic single/double column",
+      "single": 85,
+      "double": 175,
+      "min_font_pt": 6,
+      "min_dpi": 300,
+      "formats": [
+        "pdf",
+        "png",
+        "tiff"
+      ]
+    }
+  }
+}

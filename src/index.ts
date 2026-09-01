@@ -27,6 +27,7 @@ import { methodsChecklist } from "./tools/checklist.js";
 import { limitationsFor } from "./tools/limitations.js";
 import { phrasebook } from "./tools/phrases.js";
 import { auditManuscript } from "./tools/audit.js";
+import { captionCheck, figurePlan } from "./tools/figures.js";
 
 const formatArg = z
   .enum(["markdown", "json"])
@@ -347,6 +348,74 @@ Returns: counts, then findings grouped by severity.`,
   },
   guarded((args: { manuscript: string; design?: string; response_format: "markdown" | "json" }) =>
     auditManuscript(args.manuscript, args.design, args.response_format),
+  ),
+);
+
+// ----------------------------------------------------------------- figures ---
+
+server.registerTool(
+  "lnm_figure_plan",
+  {
+    title: "Plan the figure set for a paper",
+    description: `Return the canonical figure sequence for a design, sized to a journal's column.
+
+This literature's figure order is fixed and readers expect it: inputs and method, then
+the core result with sensitivity beside specificity, then the robustness grid, then the
+derived network, then the convergence or translational figure. Each entry lists its
+panels, why the figure exists, and which lnmfig command builds it.
+
+The sizing half matters as much as the sequence. The response gives the column width in
+millimetres and inches, the minimum type size, the minimum resolution, and the pixel
+width that follows, because a figure authored at an arbitrary size and scaled afterwards
+has no defined font size.
+
+Args:
+  - design: a design id, e.g. 'lnm', 'dbs-network', 'convergent'
+  - journal: a journal key, e.g. 'nature', 'brain', 'jama', 'neurology', 'generic'
+  - column: 'single', 'one_half', 'double', or 'triple'
+
+Rendering itself is not done here: it needs nilearn and SUITPy. Use the \`lnmfig\`
+command from the lnm-writer repository, which this plan names per figure.`,
+    inputSchema: {
+      design: z.string().min(2).describe("Design id. Run lnm_list_designs for valid ids."),
+      journal: z.string().default("generic").describe("Journal key, e.g. nature, brain, jama."),
+      column: z.enum(["single", "one_half", "double", "triple"]).default("double"),
+      response_format: formatArg,
+    },
+    annotations: READ_ONLY,
+  },
+  guarded((args: {
+    design: string; journal: string;
+    column: "single" | "one_half" | "double" | "triple";
+    response_format: "markdown" | "json";
+  }) => figurePlan(args.design, args.journal, args.column, args.response_format)),
+);
+
+server.registerTool(
+  "lnm_caption_check",
+  {
+    title: "Check a figure caption for the elements the genre requires",
+    description: `Search a draft caption for the elements a figure caption in this literature has to carry.
+
+A caption is read out of order and lifted into talks, so it has to stand alone. The
+elements checked are: what each panel shows by letter, the statistic the colour encodes,
+the display threshold, the multiple comparison correction, the template, the test and its
+sidedness, the sample size, what any shaded band represents, and expanded abbreviations.
+
+Findings are graded blocking, fix, and consider. A missing threshold or correction is
+blocking, because without them the panel cannot be interpreted at all.
+
+This checks the caption text only. To check the figure file itself - resolution, printed
+size against the column width, colour mode, greyscale legibility - run
+\`lnmfig audit <file> --journal <key> --column <column>\`.`,
+    inputSchema: {
+      caption: z.string().min(10).max(20000).describe("The caption text to check."),
+      response_format: formatArg,
+    },
+    annotations: READ_ONLY,
+  },
+  guarded((args: { caption: string; response_format: "markdown" | "json" }) =>
+    captionCheck(args.caption, args.response_format),
   ),
 );
 
