@@ -1,0 +1,50 @@
+{
+  "name": "lnm-writer-mcp-server",
+  "version": "0.1.0",
+  "description": "MCP server and Agent Skills for writing lesion network mapping and connectome-based localization neuroimaging papers",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "lnm-writer-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "knowledge",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc && node scripts/sync-knowledge.mjs --check",
+    "prepare": "npm run build",
+    "sync": "node scripts/sync-knowledge.mjs",
+    "check": "node scripts/sync-knowledge.mjs --check",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "inspect": "npx -y @modelcontextprotocol/inspector node dist/index.js",
+    "clean": "rm -rf dist"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "agent-skills",
+    "lesion-network-mapping",
+    "neuroimaging",
+    "connectome",
+    "deep-brain-stimulation",
+    "scientific-writing"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

@@ -1,0 +1,788 @@
+[
+  {
+    "id": "connectome-named",
+    "severity": "error",
+    "section": "Methods",
+    "designs": [
+      "lnm",
+      "dbs-network",
+      "convergent",
+      "coordinate-network"
+    ],
+    "looksFor": "a named normative connectome with its sample size",
+    "expectAny": [
+      "connectome",
+      "resting[- ]state (functional )?(f?MRI|connectivity) (data )?(from|in) \\d+",
+      "\\bGSP\\d*\\b",
+      "human connectome project",
+      "\\bHCP\\b",
+      "\\bPPMI\\b"
+    ],
+    "message": "No normative connectome is named with its sample size.",
+    "fix": "Name the connectome, its n, its modality, and its preprocessing, for example 'resting-state fMRI from 1000 healthy adults (GSP1000)'."
+  },
+  {
+    "id": "connectome-n",
+    "severity": "warning",
+    "section": "Methods",
+    "designs": [
+      "lnm",
+      "dbs-network",
+      "convergent",
+      "coordinate-network"
+    ],
+    "looksFor": "the number of subjects in the connectome",
+    "expectAny": [
+      "n\\s*=\\s*\\d{2,}",
+      "\\d{2,}\\s+(healthy|normal)\\s+(participants|subjects|adults|controls)",
+      "\\d{2,}\\s+subjects"
+    ],
+    "message": "The connectome is named but its sample size is not stated near it.",
+    "fix": "Give the connectome's n explicitly, for example 'n = 1000 healthy participants'.",
+    "onlyIfAny": [
+      "connectome"
+    ]
+  },
+  {
+    "id": "template-space",
+    "severity": "error",
+    "section": "Methods",
+    "designs": [
+      "lnm",
+      "vlsm",
+      "convergent",
+      "coordinate-network",
+      "dbs-sweetspot",
+      "dbs-network"
+    ],
+    "looksFor": "the reference template and its voxel size",
+    "expectAny": [
+      "MNI\\s*-?\\s*152",
+      "ICBM",
+      "\\bMNI\\b.{0,40}(space|template)",
+      "Talairach",
+      "Mai atlas"
+    ],
+    "message": "No reference template is named, so coordinates and maps cannot be interpreted.",
+    "fix": "Name the template and voxel size, for example 'MNI152 2009b at 0.5 mm isotropic' or 'ICBM 2009b Nonlinear Asymmetric'."
+  },
+  {
+    "id": "threshold-with-p",
+    "severity": "error",
+    "section": "Methods",
+    "designs": [
+      "lnm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "looksFor": "a connectivity threshold paired with its corrected p-equivalent",
+    "expectAny": [
+      "correspond\\w*\\s+to\\s+.{0,40}p\\s*<",
+      "FWE",
+      "family[- ]wise",
+      "corrected\\s+p",
+      "p\\s*<\\s*10",
+      "\\bFDR\\b"
+    ],
+    "message": "A connectivity threshold is used without stating the corrected p-value it corresponds to.",
+    "fix": "Write the threshold and its equivalent together: 'thresholded at T = 7, corresponding to voxel-wise FWE-corrected p < 10^-6'.",
+    "onlyIfAny": [
+      "threshold",
+      "\\bT\\s*[>=]\\s*\\d",
+      "\\bt\\s*-?\\s*(value|score)"
+    ]
+  },
+  {
+    "id": "threshold-robustness",
+    "severity": "warning",
+    "section": "Methods",
+    "designs": [
+      "lnm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "looksFor": "the primary analysis repeated at alternative thresholds",
+    "expectAny": [
+      "repeated the analys[ei]s",
+      "not (dependent|depend) on (our |the )?(choice of )?threshold",
+      "robust to .{0,30}threshold",
+      "alternative threshold",
+      "different threshold",
+      "thresholds? of .{0,20}\\band\\b"
+    ],
+    "message": "No threshold-robustness analysis is reported. The connectivity threshold is a free parameter.",
+    "fix": "Repeat the main result at two or more thresholds and say so: 'to ensure results were not dependent on this threshold we repeated the analysis at T = 5 and T = 9'.",
+    "onlyIfAny": [
+      "threshold"
+    ]
+  },
+  {
+    "id": "specificity-control",
+    "severity": "error",
+    "section": "Methods",
+    "designs": [
+      "lnm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "looksFor": "a control cohort supporting a specificity claim",
+    "expectAny": [
+      "control lesions?",
+      "control (sites?|condition|cohort|subjects?|patients?)",
+      "lesions causing (other|different)",
+      "compared with lesions",
+      "non-?eliciting",
+      "other (neurological )?syndromes?"
+    ],
+    "message": "The manuscript claims specificity but no control lesions, control sites, or control condition are described.",
+    "fix": "Compare against causal sites producing a different syndrome, name each control cohort with its n and source, and report the test and its correction.",
+    "onlyIfAny": [
+      "specific(ity)?\\b"
+    ]
+  },
+  {
+    "id": "sensitivity-fraction",
+    "severity": "warning",
+    "section": "Results",
+    "designs": [
+      "lnm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "looksFor": "the overlap result stated as a fraction",
+    "expectAny": [
+      "\\d+\\s*/\\s*\\d+",
+      "\\d+\\s+of\\s+\\d+\\s+(lesions|cases|sites|patients)",
+      "\\d{1,3}\\s*%"
+    ],
+    "message": "An overlap or sensitivity result appears without a fraction of cases.",
+    "fix": "Report overlap as a fraction and a percentage: '22/23 (96%) of lesion locations were connected to ...'.",
+    "onlyIfAny": [
+      "overlap",
+      "sensitivit"
+    ]
+  },
+  {
+    "id": "correction-named",
+    "severity": "error",
+    "section": "Methods",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "a named multiple comparison correction for voxel-wise tests",
+    "expectAny": [
+      "\\bFWE\\b",
+      "family[- ]wise",
+      "\\bFDR\\b",
+      "false discovery",
+      "\\bTFCE\\b",
+      "cluster[- ](level|based|corrected)",
+      "Bonferroni",
+      "corrected for multiple",
+      "permutation"
+    ],
+    "message": "Voxel-wise statistics are reported without a named multiple comparison correction.",
+    "fix": "Name the correction wherever a voxel-wise p appears: FWE, FDR, TFCE, or cluster-level, and say explicitly where a result is uncorrected.",
+    "onlyIfAny": [
+      "voxel[- ]?wise",
+      "whole[- ]brain",
+      "voxel"
+    ]
+  },
+  {
+    "id": "crossval-present",
+    "severity": "error",
+    "section": "Methods",
+    "designs": [
+      "dbs-network",
+      "dbs-sweetspot",
+      "convergent"
+    ],
+    "looksFor": "a cross-validation or an independent cohort behind a prediction claim",
+    "expectAny": [
+      "cross[- ]?validat",
+      "leave[- ]one[- ]out",
+      "\\bLOO\\b",
+      "\\b[kK]-fold",
+      "(five|ten|5|10)[- ]fold",
+      "out[- ]of[- ]sample",
+      "held[- ]out",
+      "independent cohort",
+      "validation cohort",
+      "external cohort"
+    ],
+    "message": "The manuscript claims prediction of outcome but describes no cross-validation or independent cohort.",
+    "fix": "Add leave-one-out or k-fold cross-validation with the map rebuilt inside each fold, and report the cross-validated statistic separately from the in-sample fit.",
+    "onlyIfAny": [
+      "predict",
+      "predictive"
+    ]
+  },
+  {
+    "id": "circularity-disclosed",
+    "severity": "warning",
+    "section": "Results",
+    "designs": [
+      "dbs-network",
+      "dbs-sweetspot",
+      "convergent"
+    ],
+    "looksFor": "an explicit statement that in-sample fits are circular",
+    "expectAny": [
+      "circular",
+      "circularity",
+      "degree of fit",
+      "in[- ]sample",
+      "recursive",
+      "we avoid reporting"
+    ],
+    "message": "An in-sample model fit is reported without being labelled circular.",
+    "fix": "Say it plainly where the number appears: 'this analysis was circular and shows the degree of fit between model and data; we therefore do not report a p-value'.",
+    "onlyIfAny": [
+      "R[- ]map",
+      "sweet[- ]?spot",
+      "optimal connectivity"
+    ]
+  },
+  {
+    "id": "brain-shift",
+    "severity": "warning",
+    "section": "Methods",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "looksFor": "brain-shift correction in the electrode localization pipeline",
+    "expectAny": [
+      "brain[- ]shift",
+      "pneumocephalus",
+      "brain shift correction"
+    ],
+    "message": "Electrode localization is described without a brain-shift correction step.",
+    "fix": "State whether brain shift was corrected, for example 'the brain-shift correction step in Lead-DBS was applied', or say explicitly that it was not and why.",
+    "onlyIfAny": [
+      "electrode",
+      "lead[- ]?dbs",
+      "\\bVTA\\b",
+      "volume of tissue activated"
+    ]
+  },
+  {
+    "id": "vta-model",
+    "severity": "error",
+    "section": "Methods",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "looksFor": "the stimulation volume or electric-field model and its parameters",
+    "expectAny": [
+      "finite element",
+      "\\bFEM\\b",
+      "SimBio",
+      "FastField",
+      "OSS[- ]?DBS",
+      "electric field",
+      "E[- ]field",
+      "V/mm",
+      "conductivit",
+      "\u00c5str\u00f6m|Astrom",
+      "activation threshold"
+    ],
+    "message": "Stimulation volumes are used but the model producing them is not described.",
+    "fix": "Name the model, its conductivity assumptions, the activation threshold, and the source of the per-patient stimulation parameters.",
+    "onlyIfAny": [
+      "\\bVTA\\b",
+      "volume of tissue activated",
+      "stimulation volume"
+    ]
+  },
+  {
+    "id": "coverage-threshold",
+    "severity": "warning",
+    "section": "Methods",
+    "designs": [
+      "dbs-sweetspot",
+      "vlsm"
+    ],
+    "looksFor": "a minimum coverage rule for voxel-wise mapping",
+    "expectAny": [
+      "N[- ]image",
+      "at least \\d+",
+      "minimum (of )?\\d+",
+      "covered by (at least )?\\d+",
+      "coverage",
+      "\\d+% of (subjects|patients)"
+    ],
+    "message": "No minimum number of patients or stimulation volumes per voxel is stated.",
+    "fix": "State the coverage rule and show the coverage map: voxels sampled by fewer than N observations produce unstable statistics and should be masked out."
+  },
+  {
+    "id": "hemisphere-independence",
+    "severity": "warning",
+    "section": "Methods",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "looksFor": "how two electrodes from one patient were handled",
+    "expectAny": [
+      "mixed[- ]effects?",
+      "random intercept",
+      "random effect",
+      "one hemisphere per patient",
+      "averaged (across|over) hemispheres",
+      "unilateral",
+      "per[- ]patient",
+      "clustered",
+      "non[- ]independen"
+    ],
+    "message": "Bilateral electrodes are analysed without saying how the within-patient dependence was handled.",
+    "fix": "Either use one hemisphere per patient, aggregate within patient, or fit a mixed model with a patient random effect, and report both n patients and n hemispheres.",
+    "onlyIfAny": [
+      "bilateral",
+      "hemispheres?",
+      "both sides",
+      "\\d+\\s+electrodes"
+    ]
+  },
+  {
+    "id": "outcome-formula",
+    "severity": "warning",
+    "section": "Methods",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "looksFor": "clinical improvement defined as a formula",
+    "expectAny": [
+      "baseline\\s*[-\u2212]\\s*post",
+      "relative to baseline",
+      "percentage (change|improvement) (from|in) baseline",
+      "normali[sz]ed by the maximum",
+      "hemi[- ]?scores?",
+      "contralateral (sub)?score"
+    ],
+    "message": "Clinical improvement is used as an outcome without a stated formula.",
+    "fix": "Define it exactly: which scale, which items, whether hemi-scores, and the arithmetic, for example '(baseline - postoperative) / baseline x 100'.",
+    "onlyIfAny": [
+      "improvement",
+      "percentage improvement",
+      "% improvement"
+    ]
+  },
+  {
+    "id": "permutation-count",
+    "severity": "warning",
+    "section": "Methods",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "the number of permutations behind a permutation p-value",
+    "expectAny": [
+      "\\d[\\d,]{2,}\\s*(permutations|iterations|times)",
+      "[\u00d7x]\\s*\\d[\\d,]{2,}",
+      "\\d+,\\d{3}\\s*iterations"
+    ],
+    "message": "A permutation test is mentioned without its iteration count.",
+    "fix": "State the count and what was shuffled: 'outcomes were permuted 10,000 times to build a null distribution of spatial similarity'.",
+    "onlyIfAny": [
+      "permut"
+    ]
+  },
+  {
+    "id": "spatial-null",
+    "severity": "info",
+    "section": "Methods",
+    "designs": [
+      "convergent",
+      "dbs-network",
+      "coordinate-network"
+    ],
+    "looksFor": "a spatial-autocorrelation-preserving null for map comparisons",
+    "expectAny": [
+      "spin test",
+      "BrainSMASH",
+      "autocorrelation",
+      "surrogate maps?",
+      "variogram"
+    ],
+    "message": "Two brain maps are compared spatially without a spatial-autocorrelation-preserving null.",
+    "fix": "Either add a spin test or BrainSMASH surrogate null, or say explicitly that outcome-label permutation was used instead and what it does and does not control for.",
+    "onlyIfAny": [
+      "spatial correlation",
+      "spatially correlat",
+      "map similarity",
+      "similarity (of|between) .{0,20}maps"
+    ]
+  },
+  {
+    "id": "lesion-volume",
+    "severity": "warning",
+    "section": "Methods",
+    "designs": [
+      "lnm",
+      "vlsm",
+      "convergent"
+    ],
+    "looksFor": "lesion volume reported or modelled",
+    "expectAny": [
+      "lesion volume",
+      "volume (of|was) .{0,20}lesion",
+      "cm3|cm\\^3|mm3|mm\\^3|voxels? in volume",
+      "lesion size"
+    ],
+    "message": "Lesion volumes are neither reported nor modelled, so connectivity extent and lesion size are confounded.",
+    "fix": "Report lesion volumes per group and either include volume as a covariate or show the result holds in a volume-matched subset."
+  },
+  {
+    "id": "tracing-provenance",
+    "severity": "warning",
+    "section": "Methods",
+    "designs": [
+      "lnm",
+      "vlsm",
+      "convergent"
+    ],
+    "looksFor": "who traced the lesions and what they were blinded to",
+    "expectAny": [
+      "blind",
+      "two (raters|tracers|investigators|authors)",
+      "independently (traced|segmented)",
+      "inter[- ]rater",
+      "by (a|an|one|two) (trained |experienced )?(neurologist|neuroradiologist|rater|author|investigator)"
+    ],
+    "message": "Lesion tracing is described without naming who performed it or what they were blinded to.",
+    "fix": "Name the tracer or tracers, the software, and the blinding, and report agreement if two people traced.",
+    "onlyIfAny": [
+      "traced",
+      "tracing",
+      "segmented",
+      "segmentation"
+    ]
+  },
+  {
+    "id": "ethics",
+    "severity": "error",
+    "section": "Methods",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "an ethics approval statement",
+    "expectAny": [
+      "ethic",
+      "institutional review board",
+      "\\bIRB\\b",
+      "Helsinki",
+      "informed consent",
+      "research ethics committee",
+      "exempt"
+    ],
+    "message": "No ethics approval or consent statement appears.",
+    "fix": "State the approving body, the protocol number where available, and the consent or exemption basis, citing the Declaration of Helsinki."
+  },
+  {
+    "id": "data-availability",
+    "severity": "warning",
+    "section": "Back matter",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "a data availability statement",
+    "expectAny": [
+      "data (are|is|will be) available",
+      "data availability",
+      "on reasonable request",
+      "available (from|upon)"
+    ],
+    "message": "No data availability statement appears.",
+    "fix": "Add one, and keep code availability separate from data availability: patient imaging is usually restricted while analysis code usually is not."
+  },
+  {
+    "id": "code-availability",
+    "severity": "warning",
+    "section": "Back matter",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "a code availability statement",
+    "expectAny": [
+      "code (is|are|will be)? ?availab",
+      "code availability",
+      "github",
+      "zenodo",
+      "openly available within"
+    ],
+    "message": "No code availability statement appears.",
+    "fix": "Name the repository and version, for example the Lead-DBS GitHub release used, or state that custom code is available at a URL."
+  },
+  {
+    "id": "coi",
+    "severity": "warning",
+    "section": "Back matter",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "a competing interests statement",
+    "expectAny": [
+      "competing interest",
+      "conflict of interest",
+      "declare[sd]? no",
+      "disclosure"
+    ],
+    "message": "No competing interests statement appears.",
+    "fix": "Declare consultancies, honoraria, and any patents on connectivity-based targeting. This field has dense industry ties and omissions are noticed."
+  },
+  {
+    "id": "funding",
+    "severity": "info",
+    "section": "Back matter",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "a funding statement",
+    "expectAny": [
+      "funding",
+      "funded by",
+      "supported by",
+      "grant"
+    ],
+    "message": "No funding statement appears.",
+    "fix": "List each grant with its number and the author it supported."
+  },
+  {
+    "id": "prisma",
+    "severity": "info",
+    "section": "Methods",
+    "designs": [
+      "lnm",
+      "coordinate-network"
+    ],
+    "looksFor": "PRISMA reporting for a literature-derived cohort",
+    "expectAny": [
+      "PRISMA",
+      "flow diagram",
+      "records (were )?screened",
+      "studies were excluded"
+    ],
+    "message": "Cases come from published literature but PRISMA is not cited and no selection flow is reported.",
+    "fix": "Cite PRISMA and report the flow from records screened to cases included, with reasons for exclusion.",
+    "onlyIfAny": [
+      "literature",
+      "case reports?",
+      "published (cases|reports)",
+      "PubMed",
+      "systematic search"
+    ]
+  },
+  {
+    "id": "search-string",
+    "severity": "warning",
+    "section": "Methods",
+    "designs": [
+      "lnm",
+      "coordinate-network"
+    ],
+    "looksFor": "the literature search terms",
+    "expectAny": [
+      "terms?\\s*[\\\"\u201c']",
+      "search (string|terms)",
+      "\\bAND\\b.{0,40}\\bOR\\b",
+      "using the terms"
+    ],
+    "message": "A literature search is described without the search terms.",
+    "fix": "Print the Boolean search string, the databases, the date window, and any language restriction.",
+    "onlyIfAny": [
+      "systematic search",
+      "literature search",
+      "PubMed",
+      "searched"
+    ]
+  },
+  {
+    "id": "confidence-intervals",
+    "severity": "info",
+    "section": "Results",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "confidence intervals on correlations",
+    "expectAny": [
+      "95%\\s*CI",
+      "confidence interval",
+      "\\[\\s*[-\u2212]?0?\\.\\d+\\s*,\\s*[-\u2212]?0?\\.\\d+\\s*\\]"
+    ],
+    "message": "Correlations are reported without confidence intervals.",
+    "fix": "Add 95% CIs. In cohorts of this size an r near 0.25 has an interval that often touches zero, and reviewers increasingly ask.",
+    "onlyIfAny": [
+      "\\br\\s*=\\s*[-\u2212]?0?\\.\\d",
+      "rho\\s*[\\(=]",
+      "\\bR\\s*=\\s*[-\u2212]?0?\\.\\d"
+    ]
+  },
+  {
+    "id": "peak-coordinates",
+    "severity": "info",
+    "section": "Results",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "peak coordinates for the reported network",
+    "expectAny": [
+      "[xX]\\s*=\\s*[-\u2212]?\\d+",
+      "\\(\\s*[-\u2212]?\\d+\\s*,\\s*[-\u2212]?\\d+\\s*,\\s*[-\u2212]?\\d+\\s*\\)",
+      "MNI coordinates",
+      "AC[- ]PC"
+    ],
+    "message": "No MNI or stereotactic coordinates are given for the peak regions.",
+    "fix": "Tabulate peaks with coordinates, statistic, and cluster extent. Coordinates are what let another group reuse the result.",
+    "onlyIfAny": [
+      "peak",
+      "cluster",
+      "centre of gravity",
+      "center of gravity"
+    ]
+  },
+  {
+    "id": "limitations-section",
+    "severity": "error",
+    "section": "Discussion",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "a limitations passage",
+    "expectAny": [
+      "limitation",
+      "should be interpreted with caution",
+      "caveat"
+    ],
+    "message": "No limitations are conceded anywhere in the text.",
+    "fix": "Write one paragraph, ordered most serious first, each limitation paired with the reason the finding survives it."
+  },
+  {
+    "id": "proves",
+    "severity": "error",
+    "section": "Discussion",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "language claiming proof",
+    "expectAny": [],
+    "message": "The text claims to prove or establish something the design cannot prove.",
+    "fix": "Replace with what the design supports: lesions and stimulation license a causal claim about the site; connectivity computed in other people's brains is an inference layered on top.",
+    "forbidAny": [
+      "\\bprove[sd]?\\b",
+      "\\bproven\\b",
+      "\\bconclusively (shows?|demonstrates?)\\b",
+      "\\bunequivocally\\b",
+      "\\bdefinitively (shows?|establishes?)\\b"
+    ]
+  },
+  {
+    "id": "efficacy-claim",
+    "severity": "error",
+    "section": "Discussion",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "a claim that stimulating the identified target will help patients",
+    "expectAny": [],
+    "message": "The text claims therapeutic benefit, which no observational localization design can support.",
+    "fix": "State it as a hypothesis: 'whether stimulating this site improves outcomes is a testable hypothesis for future work'.",
+    "forbidAny": [
+      "should be targeted",
+      "will improve (outcomes|patients|symptoms)",
+      "is (the|an) effective target",
+      "we recommend (targeting|stimulating)",
+      "clinicians should target"
+    ]
+  },
+  {
+    "id": "p-equals-zero",
+    "severity": "warning",
+    "section": "Results",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "a p-value written as zero",
+    "expectAny": [],
+    "message": "A p-value is reported as 0 or 0.000, which is never correct.",
+    "fix": "Write it as an inequality with the smallest value your test can resolve, for example 'p < 0.001' or 'p < 10^-4', and give the permutation count if it is a permutation p.",
+    "forbidAny": [
+      "p\\s*=\\s*0(\\.0+)?\\s*(?![\\d.])",
+      "p\\s*=\\s*\\.000"
+    ]
+  },
+  {
+    "id": "trend-toward-significance",
+    "severity": "warning",
+    "section": "Results",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "a non-significant result described as a trend",
+    "expectAny": [],
+    "message": "A non-significant result is described as a trend toward significance.",
+    "fix": "Report the estimate and its interval and say the comparison was not significant. A p of 0.08 is not a trend.",
+    "forbidAny": [
+      "trend (toward|towards) significan",
+      "approached significance",
+      "marginally significant",
+      "nearly significant"
+    ]
+  },
+  {
+    "id": "very-significant",
+    "severity": "info",
+    "section": "Results",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "significance described in degrees",
+    "expectAny": [],
+    "message": "Significance is described in degrees, which it does not have.",
+    "fix": "Give the p-value and the effect size instead of an adverb.",
+    "forbidAny": [
+      "(highly|very|extremely|strongly) significant",
+      "significan\\w* at the \\d+% level and"
+    ]
+  },
+  {
+    "id": "gold-standard-claim",
+    "severity": "info",
+    "section": "Discussion",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "a claim of being the first or the largest",
+    "expectAny": [],
+    "message": "The manuscript claims novelty or size superiority.",
+    "fix": "Keep it only if you have checked and can cite the comparison, and hedge it as 'to our knowledge'. Reviewers check these claims.",
+    "forbidAny": [
+      "\\bthe first (study|to)\\b",
+      "\\bthe largest (cohort|study|series)\\b",
+      "\\bunprecedented\\b"
+    ]
+  },
+  {
+    "id": "network-equals-region",
+    "severity": "warning",
+    "section": "Discussion",
+    "designs": [
+      "all"
+    ],
+    "looksFor": "treating a connectivity peak as the seat of the symptom",
+    "expectAny": [],
+    "message": "The text describes a connectivity peak as the region that generates the symptom, which overstates a network result.",
+    "fix": "Say that lesions causing the symptom are connected to the region, and that the region and its network may be involved in generating it.",
+    "forbidAny": [
+      "the (region|area|site) (that|which) (generates|causes|produces) ",
+      "is responsible for (generating|causing) the symptom",
+      "\\bthe seat of\\b"
+    ]
+  }
+]

@@ -1,0 +1,1103 @@
+[
+  {
+    "id": "lnm",
+    "name": "Lesion network mapping",
+    "aliases": [
+      "LNM",
+      "lesion network mapping",
+      "lesion-derived network",
+      "network localization"
+    ],
+    "oneLine": "Heterogeneous lesions causing one symptom share connectivity to a common region, so that region is causally implicated in the symptom.",
+    "signals": [
+      "lesion",
+      "lesions",
+      "case report",
+      "case reports",
+      "stroke",
+      "published cases",
+      "literature search",
+      "traced",
+      "lesion location",
+      "acute onset",
+      "lesion network mapping",
+      "lnm",
+      "causal",
+      "control lesions",
+      "diaschisis"
+    ],
+    "counterSignals": [
+      "sweet spot",
+      "volume of tissue activated",
+      "stimulation parameters",
+      "electrode localization",
+      "clinical improvement score",
+      "voxel-based lesion-symptom"
+    ],
+    "mandatoryAnalyses": [
+      {
+        "id": "sensitivity",
+        "label": "Sensitivity: overlap of thresholded lesion networks",
+        "why": "Without it there is no claim that the lesions share anything. Report the fraction of lesions connected to the peak region, not just a picture.",
+        "keywords": [
+          "overlap",
+          "sensitivity",
+          "common connection",
+          "shared connectivity",
+          "proportion of lesions"
+        ]
+      },
+      {
+        "id": "specificity",
+        "label": "Specificity: contrast against control lesions causing other syndromes",
+        "why": "Any large lesion set connects to well-connected hubs. Without a control cohort the result may be a property of lesions, not of the symptom.",
+        "keywords": [
+          "control lesion",
+          "specificity",
+          "other syndrome",
+          "two-sample",
+          "compared with lesions causing"
+        ]
+      },
+      {
+        "id": "threshold-robustness",
+        "label": "Threshold robustness: repeat at two or more alternative thresholds",
+        "why": "The connectivity threshold is a free parameter. Repeating the primary result across thresholds is the cheapest defence against a reviewer calling it tuned.",
+        "keywords": [
+          "robust to",
+          "repeated the analysis",
+          "repeated the analyses",
+          "alternative threshold",
+          "different threshold",
+          "threshold sensitivity",
+          "threshold robustness",
+          "range of thresholds"
+        ]
+      },
+      {
+        "id": "tracing-provenance",
+        "label": "Lesion tracing provenance: who traced, onto which template, blinded to what",
+        "why": "Tracing from a published 2D figure is the step reviewers trust least. Naming the template, the software, the tracer, and the blinding is what makes it auditable.",
+        "keywords": [
+          "traced",
+          "mni152",
+          "itk-snap",
+          "template",
+          "normali",
+          "blinded",
+          "two raters"
+        ]
+      },
+      {
+        "id": "homogeneous-subset",
+        "label": "Sensitivity analysis on a homogeneous lesion subset",
+        "why": "Literature cohorts mix tumours, haemorrhage, and progressive lesions. Rerunning on single acute strokes shows the result does not depend on the shakiest cases.",
+        "keywords": [
+          "subset",
+          "sub-analysis",
+          "acute stroke only",
+          "restricted the analysis",
+          "homogeneous"
+        ]
+      }
+    ],
+    "skeleton": [
+      {
+        "section": "Abstract",
+        "subsections": [
+          "Objective",
+          "Methods",
+          "Results",
+          "Interpretation"
+        ],
+        "words": "250-300",
+        "purpose": "State the symptom, the number of lesion cases, the connectome, the sensitivity fraction, the specificity contrast with its correction, and what the network is."
+      },
+      {
+        "section": "Introduction",
+        "subsections": [
+          "Clinical burden",
+          "Why existing localization fails",
+          "Why lesions are causal",
+          "Aim"
+        ],
+        "words": "600-800",
+        "purpose": "Four paragraphs: the symptom matters; correlative imaging cannot separate cause from consequence; lesions license causal claims but scatter anatomically; lesion network mapping resolves the scatter. End on an explicit aim sentence."
+      },
+      {
+        "section": "Methods",
+        "subsections": [
+          "Case selection",
+          "Lesion tracing and normalization",
+          "Normative connectome",
+          "Lesion network mapping",
+          "Sensitivity analysis",
+          "Specificity analysis",
+          "Threshold and subset robustness",
+          "Statistical analysis",
+          "Data and code availability"
+        ],
+        "words": "1200-1800",
+        "purpose": "Enough detail that another group could rebuild every map. Search string, numbered inclusion and exclusion criteria, template and voxel size, connectome n and modality, Fisher z, one-sample T, the threshold with its corrected p-equivalent."
+      },
+      {
+        "section": "Results",
+        "subsections": [
+          "Lesion cohort",
+          "Lesion network mapping",
+          "Specificity",
+          "Robustness",
+          "Connectivity of the peak region"
+        ],
+        "words": "800-1200",
+        "purpose": "Open with the cohort and its anatomical heterogeneity, then the concessive-then-convergence sentence, then specificity, then robustness. Numbers carry their test and correction inline."
+      },
+      {
+        "section": "Discussion",
+        "subsections": [
+          "Summary of findings",
+          "Relation to prior localization work",
+          "Circuit interpretation",
+          "Therapeutic implications",
+          "Limitations",
+          "Conclusion"
+        ],
+        "words": "1200-1600",
+        "purpose": "Say what was found in two sentences, reconcile it with the anatomy and prior literature, state what it licenses therapeutically, concede what it does not, and stop."
+      },
+      {
+        "section": "Back matter",
+        "subsections": [
+          "Funding",
+          "Competing interests",
+          "Author contributions",
+          "Data and code availability",
+          "Ethics approval"
+        ],
+        "words": "150-300",
+        "purpose": "Every item a journal will hold the paper for. Ethics goes in Methods when it governs only one arm."
+      }
+    ],
+    "checklist": [],
+    "limitations": []
+  },
+  {
+    "id": "vlsm",
+    "name": "Voxel-based lesion-symptom mapping",
+    "aliases": [
+      "VLSM",
+      "voxel-based lesion-symptom mapping",
+      "lesion-symptom mapping",
+      "VLBM"
+    ],
+    "oneLine": "Damage at a voxel is statistically associated with a behavioural score across a lesion cohort, localizing the symptom to the lesion itself rather than to its network.",
+    "signals": [
+      "voxel-based lesion-symptom",
+      "vlsm",
+      "lesion-symptom mapping",
+      "lesion overlap map",
+      "behavioural score",
+      "lesion volume as covariate",
+      "prospective stroke cohort",
+      "lesion segmentation",
+      "liebermeister",
+      "brunner-munzel"
+    ],
+    "counterSignals": [
+      "normative connectome",
+      "functionally connected",
+      "case reports",
+      "volume of tissue activated"
+    ],
+    "mandatoryAnalyses": [
+      {
+        "id": "power-map",
+        "label": "Lesion coverage and statistical power map",
+        "why": "Voxels damaged in too few patients cannot be tested. Publishing the coverage map is what stops a null in undersampled territory being read as evidence of absence.",
+        "keywords": [
+          "coverage",
+          "power map",
+          "minimum number of patients",
+          "at least",
+          "lesion overlap map"
+        ]
+      },
+      {
+        "id": "lesion-volume",
+        "label": "Lesion volume as a covariate or explicit justification for omitting it",
+        "why": "Lesion volume correlates with both damage location and severity, and drives spurious localization along vascular territory.",
+        "keywords": [
+          "lesion volume",
+          "covariate",
+          "regressed out",
+          "controlled for volume",
+          "total lesion"
+        ]
+      },
+      {
+        "id": "multiple-comparisons",
+        "label": "Voxel-wise multiple comparison correction",
+        "why": "Hundreds of thousands of voxels are tested. Permutation-based FWE or an equivalent is expected, and the method must be named.",
+        "keywords": [
+          "permutation",
+          "fwe",
+          "family-wise",
+          "fdr",
+          "tfce",
+          "corrected for multiple"
+        ]
+      },
+      {
+        "id": "vascular-bias",
+        "label": "Acknowledgement or modelling of vascular territory bias",
+        "why": "Stroke lesions follow arterial territories, so lesion-symptom maps are biased toward where strokes happen rather than where function lives.",
+        "keywords": [
+          "vascular territory",
+          "arterial",
+          "perfusion",
+          "spatial bias",
+          "territory bias"
+        ]
+      }
+    ],
+    "skeleton": [
+      {
+        "section": "Abstract",
+        "subsections": [
+          "Background",
+          "Methods",
+          "Results",
+          "Conclusion"
+        ],
+        "words": "250-300",
+        "purpose": "Cohort size and provenance, the behavioural measure, the mapping method with its correction, the peak location, and what it means clinically."
+      },
+      {
+        "section": "Introduction",
+        "subsections": [
+          "Clinical burden",
+          "Prior localization evidence",
+          "Gap",
+          "Aim"
+        ],
+        "words": "600-800",
+        "purpose": "Why the behaviour matters, what is already localized and how well, and the specific gap this cohort can close."
+      },
+      {
+        "section": "Methods",
+        "subsections": [
+          "Participants",
+          "Behavioural assessment",
+          "Imaging and lesion segmentation",
+          "Normalization",
+          "Voxel-based lesion-symptom mapping",
+          "Covariates",
+          "Multiple comparison correction",
+          "Statistical analysis",
+          "Data availability"
+        ],
+        "words": "1200-1600",
+        "purpose": "Consecutive recruitment window, assessment timing relative to onset, segmentation and who did it, the statistical test per voxel, the coverage threshold, and the correction."
+      },
+      {
+        "section": "Results",
+        "subsections": [
+          "Cohort characteristics",
+          "Lesion distribution and coverage",
+          "Lesion-symptom mapping",
+          "Covariate and sensitivity analyses"
+        ],
+        "words": "800-1200",
+        "purpose": "Demographics table first, then the coverage map, then the significant voxels with peak coordinates and cluster extents."
+      },
+      {
+        "section": "Discussion",
+        "subsections": [
+          "Summary of findings",
+          "Relation to prior localization work",
+          "Circuit interpretation",
+          "Therapeutic implications",
+          "Limitations",
+          "Conclusion"
+        ],
+        "words": "1200-1600",
+        "purpose": "Say what was found in two sentences, reconcile it with the anatomy and prior literature, state what it licenses therapeutically, concede what it does not, and stop."
+      },
+      {
+        "section": "Back matter",
+        "subsections": [
+          "Funding",
+          "Competing interests",
+          "Author contributions",
+          "Data and code availability",
+          "Ethics approval"
+        ],
+        "words": "150-300",
+        "purpose": "Every item a journal will hold the paper for. Ethics goes in Methods when it governs only one arm."
+      }
+    ],
+    "checklist": [],
+    "limitations": []
+  },
+  {
+    "id": "dbs-sweetspot",
+    "name": "DBS sweet-spot / probabilistic stimulation mapping",
+    "aliases": [
+      "sweet spot",
+      "sweetspot",
+      "probabilistic stimulation mapping",
+      "probabilistic mapping",
+      "stimulation mapping"
+    ],
+    "oneLine": "Voxels where stimulation is associated with better outcome define an optimal stimulation site in standard space.",
+    "signals": [
+      "sweet spot",
+      "probabilistic mapping",
+      "volume of tissue activated",
+      "vta",
+      "electric field",
+      "e-field",
+      "stimulation site",
+      "active contact",
+      "lead-dbs",
+      "stimulation parameters",
+      "voxel-wise t-test",
+      "n-image",
+      "improvement per voxel"
+    ],
+    "counterSignals": [
+      "case report",
+      "normative connectome seeded from lesions",
+      "literature search",
+      "r-map",
+      "optimal connectivity",
+      "connectivity fingerprint",
+      "normative connectome",
+      "fiber filtering",
+      "fibre filtering",
+      "seedmap",
+      "seed map",
+      "connectome"
+    ],
+    "mandatoryAnalyses": [
+      {
+        "id": "electrode-localization",
+        "label": "Full electrode localization pipeline including brain-shift correction",
+        "why": "Every voxel-level claim rests on where the electrode is believed to be. Pneumocephalus-driven brain shift moves reconstructions by millimetres.",
+        "keywords": [
+          "lead-dbs",
+          "brain shift",
+          "brain-shift",
+          "coregistration",
+          "normalization",
+          "pacer",
+          "trac/core",
+          "ants",
+          "electrode localization"
+        ]
+      },
+      {
+        "id": "stimulation-model",
+        "label": "Stimulation volume or electric-field model with its parameters",
+        "why": "A sweet spot is only as sharp as the model that says which tissue was stimulated. The model, the conductivity assumptions, and the per-patient parameters all change the answer.",
+        "keywords": [
+          "volume of tissue activated",
+          "vta",
+          "electric field",
+          "e-field",
+          "finite element",
+          "simbio",
+          "fastfield",
+          "conductivity",
+          "amplitude",
+          "pulse width"
+        ]
+      },
+      {
+        "id": "coverage-threshold",
+        "label": "Minimum number of stimulation volumes per voxel (N-image threshold)",
+        "why": "Voxels covered by two patients produce extreme and meaningless statistics. The coverage rule has to be stated and shown.",
+        "keywords": [
+          "n-image",
+          "minimum number",
+          "at least",
+          "coverage",
+          "covered by"
+        ]
+      },
+      {
+        "id": "cross-validation",
+        "label": "Cross-validation or an independent cohort",
+        "why": "A map built from outcomes and then tested on the same outcomes is circular. Leave-one-out is the floor; an out-of-sample cohort is the standard.",
+        "keywords": [
+          "cross-valid",
+          "leave-one-out",
+          "leave one out",
+          "k-fold",
+          "fivefold",
+          "five-fold",
+          "out-of-sample",
+          "independent cohort",
+          "held out",
+          "validation cohort"
+        ]
+      },
+      {
+        "id": "hemisphere-dependence",
+        "label": "Handling of two hemispheres per patient",
+        "why": "Treating both electrodes as independent observations inflates n and the significance that follows from it.",
+        "keywords": [
+          "hemisphere",
+          "hemiscore",
+          "mixed model",
+          "within-patient",
+          "bilateral",
+          "one hemisphere per patient",
+          "clustered"
+        ]
+      }
+    ],
+    "skeleton": [
+      {
+        "section": "Abstract",
+        "subsections": [
+          "Background",
+          "Methods",
+          "Results",
+          "Conclusion"
+        ],
+        "words": "250-300",
+        "purpose": "Cohort and target, the outcome scale and how improvement was computed, the mapping method, where the sweet spot is, and the cross-validated effect size."
+      },
+      {
+        "section": "Introduction",
+        "subsections": [
+          "Indication and DBS efficacy",
+          "Target controversy",
+          "Why probabilistic mapping",
+          "Aim"
+        ],
+        "words": "600-800",
+        "purpose": "The therapy works but the optimal coordinate is disputed. Name the competing targets. State that this cohort can adjudicate."
+      },
+      {
+        "section": "Methods",
+        "subsections": [
+          "Patients",
+          "Clinical outcome measures",
+          "Imaging acquisition",
+          "Electrode localization",
+          "Stimulation volume modelling",
+          "Probabilistic stimulation mapping",
+          "Coverage and thresholding",
+          "Cross-validation",
+          "Statistical analysis",
+          "Ethics",
+          "Data and code availability"
+        ],
+        "words": "1500-2000",
+        "purpose": "The reconstruction pipeline in order, each step named with its software and version. Improvement defined as a formula, not a phrase. The voxel-wise test and the coverage rule stated exactly."
+      },
+      {
+        "section": "Results",
+        "subsections": [
+          "Cohort and clinical outcome",
+          "Electrode positions",
+          "Probabilistic stimulation map",
+          "Cross-validation",
+          "Comparison with published targets"
+        ],
+        "words": "800-1200",
+        "purpose": "Baseline and post-operative scores with dispersion, then the map, then the validation, then how the peak sits relative to atlas structures and published targets."
+      },
+      {
+        "section": "Discussion",
+        "subsections": [
+          "Summary of findings",
+          "Relation to prior localization work",
+          "Circuit interpretation",
+          "Therapeutic implications",
+          "Limitations",
+          "Conclusion"
+        ],
+        "words": "1200-1600",
+        "purpose": "Say what was found in two sentences, reconcile it with the anatomy and prior literature, state what it licenses therapeutically, concede what it does not, and stop."
+      },
+      {
+        "section": "Back matter",
+        "subsections": [
+          "Funding",
+          "Competing interests",
+          "Author contributions",
+          "Data and code availability",
+          "Ethics approval"
+        ],
+        "words": "150-300",
+        "purpose": "Every item a journal will hold the paper for. Ethics goes in Methods when it governs only one arm."
+      }
+    ],
+    "checklist": [],
+    "limitations": []
+  },
+  {
+    "id": "dbs-network",
+    "name": "DBS network mapping",
+    "aliases": [
+      "DBS network mapping",
+      "DBS connectivity",
+      "R-map",
+      "optimal connectivity profile",
+      "connectomic DBS",
+      "fiber filtering",
+      "fibre filtering"
+    ],
+    "oneLine": "Connectivity from the stimulation volume to the rest of the brain predicts clinical outcome, defining an optimal connectivity profile rather than an optimal coordinate.",
+    "signals": [
+      "r-map",
+      "optimal connectivity profile",
+      "connectivity fingerprint",
+      "seeded from the vta",
+      "normative connectome",
+      "discriminative fiber",
+      "discriminative fibre",
+      "fiber filtering",
+      "spatial correlation",
+      "predicted clinical improvement",
+      "connectomic",
+      "gsp1000",
+      "human connectome project",
+      "ppmi connectome",
+      "structural connectome",
+      "lead-dbs",
+      "volume of tissue activated",
+      "vta",
+      "electric field",
+      "stimulation volume",
+      "clinical improvement",
+      "electrode localization"
+    ],
+    "counterSignals": [
+      "case reports of lesions",
+      "literature search",
+      "voxel-based lesion-symptom"
+    ],
+    "mandatoryAnalyses": [
+      {
+        "id": "electrode-localization",
+        "label": "Full electrode localization pipeline including brain-shift correction",
+        "why": "Connectivity is seeded from the reconstructed stimulation volume, so localization error propagates into every map.",
+        "keywords": [
+          "lead-dbs",
+          "brain shift",
+          "brain-shift",
+          "coregistration",
+          "normalization",
+          "ants",
+          "warpdrive"
+        ]
+      },
+      {
+        "id": "connectome-justification",
+        "label": "Normative connectome named with n, modality, and a reason it suits the population",
+        "why": "A young healthy connectome standing in for elderly patients is the first thing a reviewer asks about. Naming it is not enough; justify it or replicate with a disease-matched one.",
+        "keywords": [
+          "connectome",
+          "gsp",
+          "human connectome project",
+          "hcp",
+          "ppmi",
+          "disease-matched",
+          "age-matched",
+          "healthy subjects",
+          "n = 1000",
+          "n = 1087"
+        ]
+      },
+      {
+        "id": "cross-validation",
+        "label": "Cross-validation, and separately an out-of-sample cohort",
+        "why": "The R-map is built from the same outcomes it is then correlated against. In-sample fit is a description of the model, not evidence for it, and must be labelled as circular where reported.",
+        "keywords": [
+          "cross-valid",
+          "leave-one-out",
+          "k-fold",
+          "fivefold",
+          "five-fold",
+          "out-of-sample",
+          "independent cohort",
+          "held out",
+          "validation cohort",
+          "second centre",
+          "second center"
+        ]
+      },
+      {
+        "id": "circularity-statement",
+        "label": "Explicit statement of which analyses are circular",
+        "why": "Papers in this genre that survive review say plainly which correlation is descriptive and withhold its p-value.",
+        "keywords": [
+          "circular",
+          "circularity",
+          "in-sample",
+          "degree of fit",
+          "we avoid reporting",
+          "recursive"
+        ]
+      },
+      {
+        "id": "permutation",
+        "label": "Permutation testing for map similarity",
+        "why": "Two brain maps are spatially smooth, so they correlate above zero by construction. A permutation or spatial null is what makes a similarity claim meaningful.",
+        "keywords": [
+          "permut",
+          "null model",
+          "spin test",
+          "brainsmash",
+          "spatial autocorrelation",
+          "10,000 iterations"
+        ]
+      },
+      {
+        "id": "hemisphere-dependence",
+        "label": "Handling of two hemispheres per patient",
+        "why": "Bilateral electrodes give two observations from one brain and one connectome; treating them as independent inflates n.",
+        "keywords": [
+          "hemisphere",
+          "hemiscore",
+          "mixed model",
+          "within-patient",
+          "flipped",
+          "bilateral"
+        ]
+      }
+    ],
+    "skeleton": [
+      {
+        "section": "Abstract",
+        "subsections": [
+          "Background",
+          "Methods",
+          "Results",
+          "Conclusion"
+        ],
+        "words": "250-300",
+        "purpose": "Cohorts and targets, the connectome, the R-map idea in one clause, the cross-validated correlation with its p, and the out-of-sample result."
+      },
+      {
+        "section": "Introduction",
+        "subsections": [
+          "Indication and DBS efficacy",
+          "Target versus circuit",
+          "Prior connectomic evidence",
+          "Aim"
+        ],
+        "words": "600-900",
+        "purpose": "Move the reader from a coordinate to a circuit: stimulation is an informational lesion, the same benefit arises from different targets, so the shared object is a network."
+      },
+      {
+        "section": "Methods",
+        "subsections": [
+          "Patients and cohorts",
+          "Clinical outcome measures",
+          "Electrode localization",
+          "Stimulation volume modelling",
+          "Normative connectome",
+          "Connectivity estimation",
+          "Model of optimal connectivity (R-map)",
+          "Prediction and cross-validation",
+          "Out-of-sample validation",
+          "Permutation testing",
+          "Statistical analysis",
+          "Ethics",
+          "Data and code availability"
+        ],
+        "words": "1500-2200",
+        "purpose": "Every cohort gets its role declared as discovery or validation before any analysis is described. State the correlation type, the flipping convention, and the exact cross-validation scheme."
+      },
+      {
+        "section": "Results",
+        "subsections": [
+          "Cohorts and clinical improvement",
+          "Optimal connectivity profile",
+          "Cross-validation",
+          "Cross-cohort prediction",
+          "Out-of-sample validation",
+          "Replication with an alternative connectome"
+        ],
+        "words": "900-1400",
+        "purpose": "Baseline and improvement per cohort first. Report in-sample fit and cross-validated performance as separate numbers and say which is which."
+      },
+      {
+        "section": "Discussion",
+        "subsections": [
+          "Summary of findings",
+          "Relation to prior localization work",
+          "Circuit interpretation",
+          "Therapeutic implications",
+          "Limitations",
+          "Conclusion"
+        ],
+        "words": "1200-1600",
+        "purpose": "Say what was found in two sentences, reconcile it with the anatomy and prior literature, state what it licenses therapeutically, concede what it does not, and stop."
+      },
+      {
+        "section": "Back matter",
+        "subsections": [
+          "Funding",
+          "Competing interests",
+          "Author contributions",
+          "Data and code availability",
+          "Ethics approval"
+        ],
+        "words": "150-300",
+        "purpose": "Every item a journal will hold the paper for. Ethics goes in Methods when it governs only one arm."
+      }
+    ],
+    "checklist": [],
+    "limitations": []
+  },
+  {
+    "id": "convergent",
+    "name": "Convergent causal mapping",
+    "aliases": [
+      "convergent mapping",
+      "convergent causal mapping",
+      "multimodal network mapping",
+      "lesion and stimulation convergence",
+      "agreement map"
+    ],
+    "oneLine": "Two or more independent causal sources (lesions, DBS, focused ultrasound, direct electrical stimulation, atrophy, task fMRI) converge on one network, and the convergence is itself the evidence.",
+    "signals": [
+      "converge",
+      "convergent",
+      "agreement map",
+      "conjunction",
+      "multimodal",
+      "multi-modal",
+      "lesions and deep brain stimulation",
+      "two modalities",
+      "direct electrical stimulation",
+      "focused ultrasound",
+      "atrophy network mapping",
+      "emg-fmri",
+      "cross-modality",
+      "independent cohort",
+      "out-of-sample"
+    ],
+    "counterSignals": [],
+    "mandatoryAnalyses": [
+      {
+        "id": "identical-pipeline",
+        "label": "Identical connectivity pipeline across modalities",
+        "why": "Convergence is only interpretable if the two maps were built the same way. Any pipeline difference becomes an alternative explanation for agreement or disagreement.",
+        "keywords": [
+          "identical",
+          "same connectome",
+          "same pipeline",
+          "the same normative",
+          "as for the lesions"
+        ]
+      },
+      {
+        "id": "spatial-null",
+        "label": "Spatial-autocorrelation-preserving null for every map-to-map comparison",
+        "why": "Smooth brain maps correlate by construction. Without a spin test, BrainSMASH, or outcome permutation, a spatial correlation is not evidence of convergence.",
+        "keywords": [
+          "permut",
+          "spin test",
+          "brainsmash",
+          "spatial autocorrelation",
+          "null model",
+          "surrogate maps"
+        ]
+      },
+      {
+        "id": "held-out-cohort",
+        "label": "A cohort held out from map construction and used only to test",
+        "why": "This design's strength is prediction across independent causal sources. A held-out cohort that was different in kind is the strongest claim available to it.",
+        "keywords": [
+          "out-of-sample",
+          "held out",
+          "held-out",
+          "deliberately",
+          "independent cohort",
+          "third cohort",
+          "not included in the primary"
+        ]
+      },
+      {
+        "id": "within-subject-control",
+        "label": "A within-subject or within-cohort negative condition",
+        "why": "Sites that did not produce the effect, in the same patients, remove subject-level confounds that no between-cohort comparison can.",
+        "keywords": [
+          "not eliciting",
+          "non-eliciting",
+          "did not elicit",
+          "same patients",
+          "within-subject",
+          "negative sites",
+          "control sites"
+        ]
+      },
+      {
+        "id": "modality-weighting",
+        "label": "Statement of how modalities were combined and what each contributed",
+        "why": "An agreement map is dominated by whichever input is densest. Saying which voxels each modality could inform prevents an overclaim about a region only one source covered.",
+        "keywords": [
+          "agreement map",
+          "conjunction",
+          "same sign",
+          "retained voxels",
+          "multiplied",
+          "only defined"
+        ]
+      }
+    ],
+    "skeleton": [
+      {
+        "section": "Abstract",
+        "subsections": [
+          "Background",
+          "Approach",
+          "Results",
+          "Conclusion"
+        ],
+        "words": "150-250",
+        "purpose": "Name every modality in one sentence, give the cross-cohort prediction with numbers, and end on what the convergent network licenses."
+      },
+      {
+        "section": "Introduction",
+        "subsections": [
+          "The symptom across disorders",
+          "Evidence from each modality separately",
+          "Why convergence is the missing step",
+          "Aim, numbered"
+        ],
+        "words": "700-1000",
+        "purpose": "Walk through what each causal source has already shown, then state that no study has integrated them, then number the aims so the Results can be read against them."
+      },
+      {
+        "section": "Methods",
+        "subsections": [
+          "Cohorts and their roles",
+          "Lesion arm",
+          "Stimulation arm",
+          "Other modality arms",
+          "Normative connectome",
+          "Connectivity estimation",
+          "Map construction per modality",
+          "Cross-modality comparison",
+          "Agreement or conjunction map",
+          "Out-of-sample validation",
+          "Permutation and null models",
+          "Statistical analysis",
+          "Ethics",
+          "Data and code availability"
+        ],
+        "words": "1800-2500",
+        "purpose": "Declare discovery versus validation roles up front. Then describe each arm to the standard its own design demands, and say explicitly which steps were identical across arms."
+      },
+      {
+        "section": "Results",
+        "subsections": [
+          "Cohorts and outcomes",
+          "Map from modality one",
+          "Map from modality two",
+          "Cross-modality prediction",
+          "Convergent map",
+          "Out-of-sample validation",
+          "Replication with an alternative connectome"
+        ],
+        "words": "1000-1500",
+        "purpose": "One subsection per modality in the order the Introduction promised, then the convergence, then the held-out test as the closing move."
+      },
+      {
+        "section": "Discussion",
+        "subsections": [
+          "Summary of findings",
+          "Relation to prior localization work",
+          "Circuit interpretation",
+          "Therapeutic implications",
+          "Limitations",
+          "Conclusion"
+        ],
+        "words": "1200-1600",
+        "purpose": "Say what was found in two sentences, reconcile it with the anatomy and prior literature, state what it licenses therapeutically, concede what it does not, and stop."
+      },
+      {
+        "section": "Back matter",
+        "subsections": [
+          "Funding",
+          "Competing interests",
+          "Author contributions",
+          "Data and code availability",
+          "Ethics approval"
+        ],
+        "words": "150-300",
+        "purpose": "Every item a journal will hold the paper for. Ethics goes in Methods when it governs only one arm."
+      }
+    ],
+    "checklist": [],
+    "limitations": []
+  },
+  {
+    "id": "coordinate-network",
+    "name": "Coordinate network mapping",
+    "aliases": [
+      "coordinate network mapping",
+      "atrophy network mapping",
+      "coordinate-based network mapping",
+      "peak coordinate mapping"
+    ],
+    "oneLine": "Published peak coordinates or atrophy foci are used as seeds, and their shared connectivity defines a network for the condition.",
+    "signals": [
+      "published coordinates",
+      "peak coordinates",
+      "coordinate network mapping",
+      "atrophy network mapping",
+      "meta-analytic",
+      "spheres centred",
+      "spheres centered",
+      "roi at each coordinate",
+      "voxel-based morphometry",
+      "systematic review of neuroimaging"
+    ],
+    "counterSignals": [
+      "volume of tissue activated",
+      "electrode localization",
+      "lesion tracing"
+    ],
+    "mandatoryAnalyses": [
+      {
+        "id": "coordinate-provenance",
+        "label": "Systematic, reported search for the coordinates and their inclusion rules",
+        "why": "The seeds are the whole study. Which papers contributed, in which space, and how contrasts were selected determines everything downstream.",
+        "keywords": [
+          "systematic",
+          "prisma",
+          "search",
+          "inclusion criteria",
+          "talairach",
+          "converted to mni"
+        ]
+      },
+      {
+        "id": "sphere-radius",
+        "label": "Seed radius, with a sensitivity analysis over it",
+        "why": "A peak coordinate is a point; the sphere around it is an assumption. Radius changes the connectivity profile and is rarely justified.",
+        "keywords": [
+          "radius",
+          "mm sphere",
+          "spherical roi",
+          "4 mm",
+          "6 mm",
+          "sensitivity to radius"
+        ]
+      },
+      {
+        "id": "specificity",
+        "label": "Specificity against coordinates from a control condition",
+        "why": "Peak coordinates cluster in well-connected, frequently reported regions. A control set is what separates the condition from the reporting bias.",
+        "keywords": [
+          "control condition",
+          "specificity",
+          "compared with",
+          "control coordinates",
+          "two-sample"
+        ]
+      },
+      {
+        "id": "spatial-null",
+        "label": "A spatial null appropriate to coordinate seeds",
+        "why": "Randomly placed seeds in grey matter already produce plausible-looking networks. The null has to be seeds, not voxels.",
+        "keywords": [
+          "permut",
+          "random seeds",
+          "null model",
+          "spin test",
+          "brainsmash",
+          "surrogate"
+        ]
+      }
+    ],
+    "skeleton": [
+      {
+        "section": "Abstract",
+        "subsections": [
+          "Background",
+          "Methods",
+          "Results",
+          "Conclusion"
+        ],
+        "words": "250-300",
+        "purpose": "How many studies and coordinates, the connectome, the shared network, and the specificity contrast."
+      },
+      {
+        "section": "Introduction",
+        "subsections": [
+          "The condition and its imaging literature",
+          "Why findings are inconsistent",
+          "Networks as the reconciling frame",
+          "Aim"
+        ],
+        "words": "600-800",
+        "purpose": "The literature disagrees on regions. Argue that disagreement at the region level is compatible with agreement at the network level, and that this is testable."
+      },
+      {
+        "section": "Methods",
+        "subsections": [
+          "Literature search and coordinate extraction",
+          "Coordinate space harmonization",
+          "Seed construction",
+          "Normative connectome",
+          "Connectivity estimation",
+          "Sensitivity analysis",
+          "Specificity analysis",
+          "Statistical analysis",
+          "Data and code availability"
+        ],
+        "words": "1200-1600",
+        "purpose": "PRISMA-style search reporting, the coordinate table, the space conversion, the radius and why."
+      },
+      {
+        "section": "Results",
+        "subsections": [
+          "Included studies and coordinates",
+          "Coordinate distribution",
+          "Network sensitivity",
+          "Specificity",
+          "Robustness"
+        ],
+        "words": "800-1200",
+        "purpose": "Flow of study selection, the anatomical spread of seeds, then the shared network and its specificity."
+      },
+      {
+        "section": "Discussion",
+        "subsections": [
+          "Summary of findings",
+          "Relation to prior localization work",
+          "Circuit interpretation",
+          "Therapeutic implications",
+          "Limitations",
+          "Conclusion"
+        ],
+        "words": "1200-1600",
+        "purpose": "Say what was found in two sentences, reconcile it with the anatomy and prior literature, state what it licenses therapeutically, concede what it does not, and stop."
+      },
+      {
+        "section": "Back matter",
+        "subsections": [
+          "Funding",
+          "Competing interests",
+          "Author contributions",
+          "Data and code availability",
+          "Ethics approval"
+        ],
+        "words": "150-300",
+        "purpose": "Every item a journal will hold the paper for. Ethics goes in Methods when it governs only one arm."
+      }
+    ],
+    "checklist": [],
+    "limitations": []
+  }
+]

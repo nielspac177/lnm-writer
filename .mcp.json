@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "lnm-writer": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/index.js"],
+      "env": {
+        "LNM_KNOWLEDGE_DIR": "${CLAUDE_PLUGIN_ROOT}/knowledge"
+      }
+    }
+  }
+}

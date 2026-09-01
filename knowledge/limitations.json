@@ -1,0 +1,443 @@
+[
+  {
+    "id": "normative-connectome",
+    "limitation": "Connectivity was estimated in a normative connectome of other people, not in the patients themselves",
+    "concedeAndCounter": "Concede that individual connectivity was never measured. Counter with the evidence that the across-subject common pattern dominates individual variation for this kind of seed analysis, and that age- or disease-matched connectomes have changed published results little. If you replicated with a disease-matched connectome, say so here and the concession becomes a strength.",
+    "designs": [
+      "lnm",
+      "dbs-network",
+      "convergent",
+      "coordinate-network"
+    ],
+    "triggers": [],
+    "retiredBy": [
+      "patient-specific connectome",
+      "individual dwi",
+      "individual diffusion",
+      "patient-specific tractography"
+    ]
+  },
+  {
+    "id": "connectome-age-mismatch",
+    "limitation": "The connectome was acquired in young healthy adults and applied to an older patient cohort",
+    "concedeAndCounter": "Concede the age gap in years. Counter with published comparisons showing age-matched connectomes give similar maps, or replicate in an age-matched sample. Do not claim the gap does not matter without a citation that says so.",
+    "designs": [
+      "lnm",
+      "dbs-network",
+      "convergent",
+      "coordinate-network"
+    ],
+    "triggers": [],
+    "retiredBy": [
+      "age-matched connectome",
+      "disease-matched connectome",
+      "ppmi connectome",
+      "elderly connectome"
+    ]
+  },
+  {
+    "id": "retrospective-literature",
+    "limitation": "Lesion cases were identified retrospectively from published reports and never examined by the authors",
+    "concedeAndCounter": "Concede the search bias, the thin clinical detail, and the heterogeneity. Counter that heterogeneity biases against finding a common network, so the convergence is if anything conservative, and point to the homogeneous-subset analysis if you ran one.",
+    "designs": [
+      "lnm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "triggers": [
+      "literature",
+      "case report",
+      "published cases",
+      "retrospective"
+    ],
+    "retiredBy": [
+      "prospective cohort",
+      "consecutive patients",
+      "examined by the authors",
+      "prospectively recruited"
+    ]
+  },
+  {
+    "id": "2d-tracing",
+    "limitation": "Lesions were traced from published two-dimensional figures rather than from source volumes",
+    "concedeAndCounter": "Concede that a figure is an approximation of a volume. Counter with the published validation of the approach and with the threshold-robustness analysis. Where source volumes existed for a subset, report that subset separately.",
+    "designs": [
+      "lnm",
+      "convergent"
+    ],
+    "triggers": [
+      "published figure",
+      "traced",
+      "case report",
+      "literature"
+    ],
+    "retiredBy": [
+      "3d lesion",
+      "source imaging",
+      "original dicom",
+      "native volumes",
+      "full 3d volumes"
+    ]
+  },
+  {
+    "id": "phenotype-heterogeneity",
+    "limitation": "The symptom was defined from what published reports happened to record, mostly subjective description",
+    "concedeAndCounter": "Concede that phenotyping was not standardized and that comorbid symptoms may be confounded. Counter by publishing the verbatim symptom descriptions as a supplementary table so readers can audit the call, and by calling for prospective studies with objective measurement.",
+    "designs": [
+      "lnm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "triggers": [
+      "case report",
+      "literature",
+      "published"
+    ],
+    "retiredBy": [
+      "standardized assessment",
+      "objective measurement",
+      "blinded rating",
+      "validated scale administered"
+    ]
+  },
+  {
+    "id": "control-lesion-matching",
+    "limitation": "Control lesions were reused from prior cohorts and were not matched on aetiology, size, imaging era, or vascular territory",
+    "concedeAndCounter": "Concede the mismatch by name. Counter by reporting lesion volumes for both groups, by showing the result holds against each control cohort separately, and by choosing controls whose lesions occupy similar territory where possible.",
+    "designs": [
+      "lnm",
+      "convergent"
+    ],
+    "triggers": [
+      "control lesion",
+      "specificity"
+    ],
+    "retiredBy": [
+      "matched control lesions",
+      "volume-matched",
+      "matched on lesion size"
+    ]
+  },
+  {
+    "id": "specificity-not-exhaustive",
+    "limitation": "Specificity was tested against a small number of comparison syndromes, which does not establish that connectivity is specific to this symptom in general",
+    "concedeAndCounter": "Concede that the comparison set is not exhaustive and name the syndrome you would most want to have tested against and could not. This is the honest version of the near-universal overclaim that a network is 'specific'.",
+    "designs": [
+      "lnm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "triggers": [
+      "specificity",
+      "control lesion",
+      "control condition"
+    ],
+    "retiredBy": []
+  },
+  {
+    "id": "lesion-volume-confound",
+    "limitation": "Larger lesions connect to more of the brain, confounding connectivity extent with lesion size",
+    "concedeAndCounter": "Concede the confound. Counter by reporting volumes per group, by modelling volume as a covariate, or by showing the result survives in a volume-matched subset.",
+    "designs": [
+      "lnm",
+      "vlsm",
+      "convergent"
+    ],
+    "triggers": [],
+    "retiredBy": [
+      "lesion volume as a covariate",
+      "volume-matched",
+      "controlled for lesion volume",
+      "regressed out lesion volume"
+    ]
+  },
+  {
+    "id": "vascular-territory-bias",
+    "limitation": "Stroke lesions follow arterial territories, so the map reflects where strokes occur as much as where function lives",
+    "concedeAndCounter": "Concede that coverage is not uniform and publish the coverage map. Counter by showing that the peak sits in well-sampled territory, and restrict interpretation to voxels above your coverage threshold.",
+    "designs": [
+      "vlsm",
+      "lnm",
+      "convergent"
+    ],
+    "triggers": [
+      "stroke",
+      "ischemic",
+      "infarct"
+    ],
+    "retiredBy": []
+  },
+  {
+    "id": "circularity",
+    "limitation": "The model was built from the same outcomes it was then correlated against",
+    "concedeAndCounter": "Concede this in the sentence that reports the fit, label the fit as a ceiling on explainable variance, and withhold its p-value. Counter with the cross-validated number, which is the one that carries the claim.",
+    "designs": [
+      "dbs-network",
+      "dbs-sweetspot",
+      "convergent"
+    ],
+    "triggers": [
+      "r-map",
+      "sweet spot",
+      "optimal connectivity",
+      "in-sample"
+    ],
+    "retiredBy": [
+      "out-of-sample cohort",
+      "held-out cohort",
+      "independent cohort",
+      "external validation"
+    ]
+  },
+  {
+    "id": "no-out-of-sample",
+    "limitation": "Validation was internal; no cohort was held out from map construction",
+    "concedeAndCounter": "Concede that leave-one-out shares the sample and can be optimistic. Counter with cross-cohort prediction if you have two cohorts, and state plainly that an independent cohort is the next step.",
+    "designs": [
+      "dbs-network",
+      "dbs-sweetspot",
+      "convergent"
+    ],
+    "triggers": [],
+    "retiredBy": [
+      "out-of-sample",
+      "held-out cohort",
+      "held out",
+      "independent cohort",
+      "third cohort",
+      "second centre",
+      "second center"
+    ]
+  },
+  {
+    "id": "hemispheres-not-independent",
+    "limitation": "Two electrodes from one patient were treated as independent observations",
+    "concedeAndCounter": "Concede the clustering and report how many patients contributed how many hemispheres. Counter by repeating the analysis with one randomly chosen hemisphere per patient, or with a mixed model, and reporting that the result holds.",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "triggers": [
+      "hemisphere",
+      "bilateral",
+      "electrodes",
+      "hemi-score",
+      "hemiscore"
+    ],
+    "retiredBy": [
+      "mixed model",
+      "one hemisphere per patient",
+      "clustered standard errors",
+      "patient as random effect"
+    ]
+  },
+  {
+    "id": "vta-model-uncertainty",
+    "limitation": "The stimulated tissue was modelled rather than measured, and the model's assumptions move the result",
+    "concedeAndCounter": "Concede that the volume of tissue activated is an estimate. Counter by naming the model and its parameters, and by showing the finding holds under a second model or a different activation threshold.",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "triggers": [
+      "vta",
+      "volume of tissue activated",
+      "electric field",
+      "e-field"
+    ],
+    "retiredBy": [
+      "two stimulation models",
+      "alternative e-field",
+      "threshold sensitivity analysis"
+    ]
+  },
+  {
+    "id": "localization-error",
+    "limitation": "Electrode reconstruction carries millimetre-scale error from normalization and brain shift",
+    "concedeAndCounter": "Concede the error scale. Counter by naming the brain-shift correction step, the manual refinement, and the normalization check, and by noting that the structures at issue are larger than the expected error.",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "triggers": [
+      "electrode",
+      "lead-dbs",
+      "vta",
+      "stimulation"
+    ],
+    "retiredBy": []
+  },
+  {
+    "id": "scale-heterogeneity",
+    "limitation": "Outcomes came from different clinical scales across cohorts, with different ranges and ordinal steps",
+    "concedeAndCounter": "Concede that normalizing by maximum reachable score does not make two scales equivalent. Counter by reporting each cohort separately as well as pooled, and by using rank-based statistics.",
+    "designs": [
+      "dbs-network",
+      "convergent"
+    ],
+    "triggers": [
+      "cohorts",
+      "multi-center",
+      "multicentre",
+      "pooled",
+      "updrs",
+      "ftm"
+    ],
+    "retiredBy": [
+      "single scale",
+      "same rating scale across cohorts"
+    ]
+  },
+  {
+    "id": "restricted-outcome-range",
+    "limitation": "A minimum baseline severity or a responders-only cohort restricts the range of the outcome",
+    "concedeAndCounter": "Concede that restriction of range attenuates correlations and that the cohort is not representative of everyone offered the therapy. Counter by giving the actual range and by noting the direction of the bias.",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "triggers": [
+      "minimum baseline",
+      "excluded patients with",
+      "responders"
+    ],
+    "retiredBy": []
+  },
+  {
+    "id": "sampling-bias-stimulation",
+    "limitation": "Stimulation sites were placed for clinical reasons and sample only the territory those indications require",
+    "concedeAndCounter": "Concede that unimplanted cortex is untested and that eliciting and non-eliciting sites sit in similar territory. Counter with the within-patient comparison, which removes subject-level confounds even though it cannot fix the sampling.",
+    "designs": [
+      "convergent",
+      "dbs-sweetspot",
+      "dbs-network"
+    ],
+    "triggers": [
+      "stereo-eeg",
+      "seeg",
+      "direct electrical stimulation",
+      "des",
+      "electrode"
+    ],
+    "retiredBy": []
+  },
+  {
+    "id": "fmri-temporal-resolution",
+    "limitation": "Resting-state fMRI cannot resolve the oscillatory dynamics the symptom is thought to involve",
+    "concedeAndCounter": "Concede the timescale mismatch. Counter that the claim is anatomical rather than dynamic, and that the network agrees with electrophysiological work at the same nodes.",
+    "designs": [
+      "lnm",
+      "dbs-network",
+      "convergent",
+      "coordinate-network"
+    ],
+    "triggers": [
+      "tremor",
+      "oscillat",
+      "seizure",
+      "rhythm",
+      "epilep"
+    ],
+    "retiredBy": []
+  },
+  {
+    "id": "correlational-design",
+    "limitation": "The analysis is correlational and identifies association, not mechanism",
+    "concedeAndCounter": "Concede it. Counter with what the causal sources buy you: a lesion or a stimulation changes the brain and the symptom follows, which is stronger than an observed correlate, and convergence across two such sources is stronger still.",
+    "designs": [
+      "all"
+    ],
+    "triggers": [],
+    "retiredBy": []
+  },
+  {
+    "id": "publication-bias",
+    "limitation": "Published coordinates and published cases reflect what was reported, at thresholds the original authors chose",
+    "concedeAndCounter": "Concede that the seeds inherit other people's decisions. Counter by reporting the threshold and contrast used by each source study, and by checking whether the result depends on any single source.",
+    "designs": [
+      "coordinate-network",
+      "lnm"
+    ],
+    "triggers": [
+      "published coordinates",
+      "literature",
+      "meta-anal",
+      "case report"
+    ],
+    "retiredBy": []
+  },
+  {
+    "id": "single-template",
+    "limitation": "One MNI template was used across cohorts of differing ancestry, and right-sided data were mirrored to the left",
+    "concedeAndCounter": "Concede both assumptions in one sentence. Counter by reporting normalization quality checks, and by repeating the key analysis without flipping where the data allow.",
+    "designs": [
+      "all"
+    ],
+    "triggers": [
+      "mni",
+      "flipped",
+      "normali"
+    ],
+    "retiredBy": [
+      "without flipping",
+      "unflipped replication"
+    ]
+  },
+  {
+    "id": "modest-variance",
+    "limitation": "The model explains a modest share of the variance in outcome",
+    "concedeAndCounter": "State the number rather than the adjective. Counter by naming what else is known to drive outcome, noting that most of those factors are fixed while electrode location and programming are not, and that a modest but modifiable share is the clinically useful kind.",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "triggers": [
+      "variance",
+      "r =",
+      "rho",
+      "predict"
+    ],
+    "retiredBy": []
+  },
+  {
+    "id": "subgroup-power",
+    "limitation": "Subgroup and secondary analyses were underpowered and uncorrected",
+    "concedeAndCounter": "Label them as exploratory in the Results, not only in the Discussion, and say in the same sentence that they did not survive correction. Counter by framing them as hypothesis-generating.",
+    "designs": [
+      "all"
+    ],
+    "triggers": [
+      "subgroup",
+      "exploratory",
+      "uncorrected",
+      "side effect"
+    ],
+    "retiredBy": []
+  },
+  {
+    "id": "no-spatial-null",
+    "limitation": "Map-to-map similarity was tested against an outcome-label permutation, which does not preserve spatial autocorrelation",
+    "concedeAndCounter": "Concede that smooth maps correlate by construction and that outcome permutation controls for the outcome, not the smoothness. Counter with the cross-cohort prediction result, which does not rest on a spatial statistic, and note that spin-test style nulls are the stronger option.",
+    "designs": [
+      "convergent",
+      "dbs-network",
+      "coordinate-network"
+    ],
+    "triggers": [
+      "spatial correlation",
+      "similarity",
+      "permut"
+    ],
+    "retiredBy": [
+      "spin test",
+      "brainsmash",
+      "autocorrelation-preserving",
+      "surrogate maps"
+    ]
+  }
+]

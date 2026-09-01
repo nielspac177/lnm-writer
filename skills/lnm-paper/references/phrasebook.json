@@ -1,0 +1,133 @@
+[
+  {
+    "section": "Abstract",
+    "purpose": "stating the gap and the approach",
+    "frames": [
+      "The brain regions involved in generating [symptom] remain unclear.",
+      "Here we analyse brain [lesions / stimulation sites] causing [symptom] to identify regions causally involved in symptom generation.",
+      "[N] cases of [symptom] were identified from the literature and lesions were mapped to a common brain atlas.",
+      "Because lesion-induced symptoms can arise from sites connected to the lesion rather than the lesion itself, we also identified the regions functionally connected to each lesion location.",
+      "We empirically define such a network using [n] modalities: [list]."
+    ]
+  },
+  {
+    "section": "Abstract",
+    "purpose": "stating the result",
+    "frames": [
+      "Lesion location was heterogeneous and no single region could be considered necessary for symptom generation.",
+      "However, [k]/[n] ([x]%) of lesions were functionally connected to [region].",
+      "Connectivity to this region was both sensitive ([k]/[n] lesions) and specific ([correction] p < [value]).",
+      "Connectivity to this region was specific to lesions causing [symptom] compared with lesions causing [control syndromes].",
+      "Network connectivity explained clinical outcomes in independent cohorts undergoing [intervention]."
+    ]
+  },
+  {
+    "section": "Abstract",
+    "purpose": "the interpretation sentence",
+    "frames": [
+      "Lesions causing [symptom] are located within a common functional network characterized by connectivity to [region].",
+      "These results, based on causal brain lesions, complement prior neuroimaging studies in [population].",
+      "Our findings define a [property] network that may guide [invasive and noninvasive] neuromodulation."
+    ]
+  },
+  {
+    "section": "Introduction",
+    "purpose": "the gap and the network reframing",
+    "frames": [
+      "Although highly valuable, it is difficult to determine whether these abnormalities are coincidental, causes, consequences, or compensations.",
+      "The difficulty in studying [symptom] lies in the rarity of these cases and the failure of the symptom to localize to a single anatomical location.",
+      "Mounting evidence suggests that lesions causing a specific neurological symptom map to a brain network rather than to a single brain region.",
+      "Evidence accumulates that the ideal target for [symptom] may be a connected brain circuit, not one specific brain region.",
+      "The technique is based on the concept of diaschisis and on the fact that symptoms can emerge from regions connected to the lesion location."
+    ]
+  },
+  {
+    "section": "Introduction",
+    "purpose": "the aim sentence",
+    "frames": [
+      "In the current study, we take an alternative approach towards identifying the neuroanatomical substrate of [symptom].",
+      "Here, we use this technique to test whether heterogeneous [lesions / sites] causing [symptom] map to a common brain network.",
+      "We then test our lesion-based results against [independent causal source], an approach referred to as convergent causal mapping.",
+      "We postulated that similarity to this connectivity profile would linearly predict clinical outcome.",
+      "First, we [aim 1]. Second, we [aim 2]. Third, we [aim 3]. Finally, we test whether [validation]."
+    ]
+  },
+  {
+    "section": "Methods",
+    "purpose": "cohort and tracing",
+    "frames": [
+      "Case reports were identified through a systematic search of [database] for items published from [year] to [year] using the terms [string].",
+      "Inclusion criteria were: (1) [phenotype definition]; (2) [imaging requirement]; (3) [temporal relationship].",
+      "The lesion as displayed in the published figure was manually traced onto a reference brain ([template], [voxel size]) using neuroanatomical landmarks.",
+      "All lesions were mapped true to their laterality.",
+      "Where more than one lesion was displayed, lesions were mapped together and treated as a single lesion."
+    ]
+  },
+  {
+    "section": "Methods",
+    "purpose": "connectivity and thresholds",
+    "frames": [
+      "Resting-state functional connectivity maps were created for each [lesion / stimulation] volume using a standard seed-based approach.",
+      "Correlations between the extracted time course and every other brain voxel were computed and combined across participants using a one-sample t-test.",
+      "Maps were thresholded at T = [value], corresponding to voxel-wise family-wise-error-corrected p < [value].",
+      "To ensure that results were not dependent on our choice of threshold, we repeated the analysis at T = [values].",
+      "Sensitivity was assessed by identifying the most common connection across [symptom] [lesions / sites]; specificity by comparison with control [lesions / sites] (n = [N]).",
+      "Electrodes were localized using default settings in Lead-DBS v[version]; brain-shift correction was applied, and normalization was refined with WarpDrive where required."
+    ]
+  },
+  {
+    "section": "Methods",
+    "purpose": "prediction and validation",
+    "frames": [
+      "Connectivity values in each seed map were correlated with clinical improvement across the cohort, yielding an R-map of optimal connectivity.",
+      "Each patient's connectivity profile was spatially correlated with the R-map, and the resulting similarity index was correlated with empirical improvement.",
+      "The R-map was recomputed within each fold, leaving out one [patient / fold], and used to estimate outcomes in the left-out data.",
+      "This cohort was deliberately withheld from all preceding analyses to serve as a truly independent test sample.",
+      "Similarity of the two maps was compared against a null distribution generated by permuting outcomes [10,000] times."
+    ]
+  },
+  {
+    "section": "Results",
+    "purpose": "opening a subsection",
+    "frames": [
+      "[N] patients ([n] male, [n] female) with a documented temporal relationship between [event] and [symptom] were identified.",
+      "Lesions were anatomically heterogeneous, with [n] in [region], [n] in [region], and [n] in [region].",
+      "Although lesion locations were distributed across the brain, [k]/[n] ([x]%) were positively connected to [region].",
+      "Identical to the lesion analyses and using the same normative connectome, we computed [the second map].",
+      "Similar to [modality 1], [modality 2] sites causing [symptom] were spatially distributed across multiple regions."
+    ]
+  },
+  {
+    "section": "Results",
+    "purpose": "reporting statistics",
+    "frames": [
+      "(rho([df]) = [value], p = [value], 95% CI [[lo], [hi]])",
+      "This analysis was circular and is reported only as the degree of fit between model and data; we therefore do not report a p-value.",
+      "The model remained significant under [k]-fold cross-validation (rho([df]) = [value], p = [value]).",
+      "Results were unchanged across all variations in our statistical or analytic approach.",
+      "No adjustment for multiple comparisons was applied."
+    ]
+  },
+  {
+    "section": "Discussion",
+    "purpose": "opening and interpretation",
+    "frames": [
+      "In this study we find that lesions to multiple different brain areas can cause [symptom], but these areas are part of a common functional network.",
+      "Four main conclusions may be drawn. First, ... Second, ... Third, ... Finally, ...",
+      "This region falls outside the traditional boundaries of [the classical region], and we consider why that is plausible.",
+      "The convergence of [source 2] with the [source 1]-derived network supports the reliability of this localization.",
+      "Whether this site and its connectivity will prove valuable for improved targeting is a testable hypothesis for future work."
+    ]
+  },
+  {
+    "section": "Discussion",
+    "purpose": "conceding a limitation",
+    "frames": [
+      "Several limitations should be considered when interpreting these findings. First, ...",
+      "This introduces potential bias based on our search criteria and limits the available clinical detail. However, this heterogeneity should bias against the current finding of a common network.",
+      "Our analysis comes close to identifying a factor necessary for a lesion to produce [symptom]; it should not be interpreted as sufficient.",
+      "A degree of specificity is present given that [control syndromes] do not share this connectivity, but this is not an exhaustive list of comparison conditions.",
+      "These results did not survive correction for multiple comparisons and are reported as hypothesis-generating."
+    ]
+  }
+]

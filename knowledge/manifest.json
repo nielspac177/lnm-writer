@@ -1,0 +1,85 @@
+{
+  "version": "0.1.0",
+  "documents": [
+    {
+      "id": "study-designs",
+      "title": "Study designs in lesion network mapping and connectome-based localization",
+      "summary": "What each design claims, its pipeline, and where it fails review. Start here to pick a design.",
+      "file": "study-designs.md",
+      "designs": [
+        "all"
+      ],
+      "topics": [
+        "design",
+        "classification",
+        "pipeline",
+        "overview"
+      ]
+    },
+    {
+      "id": "methods",
+      "title": "Writing the Methods",
+      "summary": "Ordering, cohort description, lesion and electrode localization, connectome justification, and the reporting standard.",
+      "file": "methods.md",
+      "designs": [
+        "all"
+      ],
+      "topics": [
+        "methods",
+        "reporting",
+        "pipeline",
+        "connectome",
+        "reproducibility"
+      ]
+    },
+    {
+      "id": "statistics",
+      "title": "Statistics in connectome-based localization",
+      "summary": "Thresholds, corrections, coverage, non-independence, circularity, map-to-map nulls, and how to report a number.",
+      "file": "statistics.md",
+      "designs": [
+        "all"
+      ],
+      "topics": [
+        "statistics",
+        "permutation",
+        "cross-validation",
+        "circularity",
+        "thresholds",
+        "correction"
+      ]
+    },
+    {
+      "id": "results-and-discussion",
+      "title": "Building the argument: Results and Discussion",
+      "summary": "The Introduction funnel, the concessive-then-convergence result sentence, negative results, and the concede-and-counter limitation paragraph.",
+      "file": "results-and-discussion.md",
+      "designs": [
+        "all"
+      ],
+      "topics": [
+        "results",
+        "discussion",
+        "introduction",
+        "argument",
+        "register",
+        "limitations"
+      ]
+    },
+    {
+      "id": "figures",
+      "title": "Figures",
+      "summary": "The canonical five-figure sequence, the convergence figure, caption requirements, colour conventions, and the two tables every paper needs.",
+      "file": "figures.md",
+      "designs": [
+        "all"
+      ],
+      "topics": [
+        "figures",
+        "tables",
+        "captions",
+        "display"
+      ]
+    }
+  ]
+}

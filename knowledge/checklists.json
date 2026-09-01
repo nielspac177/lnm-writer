@@ -1,0 +1,711 @@
+[
+  {
+    "id": "title-design",
+    "section": "Title",
+    "item": "Name the causal source in the title, not just the symptom",
+    "why": "Titles in this literature carry the evidence type: 'derived from brain lesions and deep brain stimulation' tells a reader what kind of claim follows.",
+    "designs": [
+      "all"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "title-network",
+    "section": "Title",
+    "item": "Say network or circuit, and say which symptom or effect it belongs to",
+    "why": "The unit of the finding is a network for a symptom. A title naming only a region misdescribes the paper.",
+    "designs": [
+      "all"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "abs-n",
+    "section": "Abstract",
+    "item": "Every cohort's n, with what each cohort is",
+    "why": "A reader decides whether to keep reading on the sample. Lesion cases, control lesions, patients, hemispheres, and connectome subjects are different numbers and all belong here.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "abs-connectome",
+    "section": "Abstract",
+    "item": "The normative connectome by name and n",
+    "why": "It is the instrument. A network claim without the instrument named is unassessable.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "abs-sensitivity-specificity",
+    "section": "Abstract",
+    "item": "State the sensitivity result and the specificity result together, with numbers",
+    "why": "The genre's convention is a paired claim: this fraction of lesions connected here, and that connectivity was specific against controls at this correction.",
+    "designs": [
+      "lnm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "abs-validation",
+    "section": "Abstract",
+    "item": "The cross-validated or out-of-sample result, distinguished from the in-sample fit",
+    "why": "In-sample fit is a property of the model. Quoting it in an abstract without the label is the single most common overclaim in this literature.",
+    "designs": [
+      "dbs-network",
+      "dbs-sweetspot",
+      "convergent"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "abs-claim-scope",
+    "section": "Abstract",
+    "item": "Close on what the network licenses, not on what it proves",
+    "why": "The design supports a causal localization claim and a hypothesis about targets. It does not support a claim of therapeutic efficacy.",
+    "designs": [
+      "all"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "intro-gap",
+    "section": "Introduction",
+    "item": "Name the localization gap explicitly, and say why correlative imaging cannot close it",
+    "why": "This is the argument that earns the design. Without it the reader cannot see why lesions or stimulation were needed.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "intro-heterogeneity",
+    "section": "Introduction",
+    "item": "State that the causal sites are anatomically heterogeneous before offering the network as the resolution",
+    "why": "The heterogeneity is the problem the network solves. Papers that skip it make the network look like a stylistic choice.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "intro-precedent",
+    "section": "Introduction",
+    "item": "Cite prior symptoms where this design worked",
+    "why": "The method's credibility in a new symptom rests on its track record. Three or four prior applications is the convention.",
+    "designs": [
+      "all"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "intro-aim",
+    "section": "Introduction",
+    "item": "End on an explicit aim sentence, and enumerate the aims when there is more than one",
+    "why": "Enumerated aims let Results subsections and the Discussion's findings be read against them. This mirroring is the strongest structural convention in the genre.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "intro-hypothesis-direction",
+    "section": "Introduction",
+    "item": "Where a hypothesis is directional, say so",
+    "why": "'We postulated that similarity to this profile would linearly predict outcome' is testable. 'We investigated connectivity' is not.",
+    "designs": [
+      "all"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "meth-search",
+    "section": "Methods",
+    "item": "The literature search string, databases, date window, and language restriction, verbatim",
+    "why": "The cohort is the search. Printing the Boolean string is what makes the cohort reproducible.",
+    "designs": [
+      "lnm",
+      "coordinate-network"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-prisma",
+    "section": "Methods",
+    "item": "Cite PRISMA and report the selection flow",
+    "why": "A literature-derived cohort is a systematic review with an imaging analysis attached, and reviewers treat it as one.",
+    "designs": [
+      "lnm",
+      "coordinate-network"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "meth-inclusion",
+    "section": "Methods",
+    "item": "Numbered inclusion and exclusion criteria, including the phenotype definition",
+    "why": "The phenotype definition is the weakest link in a literature cohort. Writing it as a numbered criterion forces it to be explicit.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-template",
+    "section": "Methods",
+    "item": "The reference template by name, version, and voxel size",
+    "why": "MNI152 2009b at 0.5 mm and MNI152 at 2 mm are different spaces. Coordinates are uninterpretable without this.",
+    "designs": [
+      "lnm",
+      "vlsm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-tracer",
+    "section": "Methods",
+    "item": "Who traced the lesions, in which software, and what they were blinded to",
+    "why": "Manual tracing from published figures is a judgement call made by a person with a hypothesis. Naming the tracer and the blinding is the only available control.",
+    "designs": [
+      "lnm",
+      "vlsm",
+      "convergent"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-2d-caveat",
+    "section": "Methods",
+    "item": "Where lesions were traced from published 2D figures, cite the validation of that approximation",
+    "why": "It is the objection every reviewer raises. Answering it in Methods costs one sentence and pre-empts a revision round.",
+    "designs": [
+      "lnm",
+      "convergent"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "meth-connectome",
+    "section": "Methods",
+    "item": "Connectome name, n, field strength, acquisition, and preprocessing including whether global signal was regressed",
+    "why": "Global signal regression creates the anticorrelations that many of these papers report. Its presence changes what a negative connection means.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-connectome-fit",
+    "section": "Methods",
+    "item": "Justify the connectome against the patient population, or replicate with a disease- or age-matched one",
+    "why": "A connectome of 22-year-olds standing in for a cohort of 70-year-olds is the first substantive question a reviewer asks.",
+    "designs": [
+      "all"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "meth-fisher",
+    "section": "Methods",
+    "item": "The correlation-to-statistic path: Pearson r, Fisher z transform, then the group statistic",
+    "why": "This is the standard recipe and its steps are load-bearing. Skipping the transform changes the group test.",
+    "designs": [
+      "lnm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-threshold",
+    "section": "Methods",
+    "item": "The connectivity threshold with its corrected p-equivalent",
+    "why": "'T > 7' means nothing alone. 'T > 7, corresponding to voxel-wise FWE-corrected p < 10^-6' is a claim a reader can check.",
+    "designs": [
+      "lnm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-threshold-robustness",
+    "section": "Methods",
+    "item": "Repeat the primary analysis at two or more alternative thresholds and report the outcome",
+    "why": "The threshold is a free parameter chosen by the authors. Robustness across it is the cheapest possible defence.",
+    "designs": [
+      "lnm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-specificity-cohort",
+    "section": "Methods",
+    "item": "Name each control lesion cohort with its syndrome, n, and source",
+    "why": "The specificity claim is only as good as the controls. A grab-bag of previously published cohorts matched on nothing is a known weakness of this literature and should at least be visible.",
+    "designs": [
+      "lnm",
+      "convergent"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-specificity-test",
+    "section": "Methods",
+    "item": "The specificity test, whether maps were thresholded or unthresholded, and the correction",
+    "why": "The convention is thresholded maps for sensitivity and unthresholded for specificity. Doing something else is fine; leaving it unstated is not.",
+    "designs": [
+      "lnm",
+      "convergent"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-lesion-volume",
+    "section": "Methods",
+    "item": "Report lesion volumes and say whether volume was modelled",
+    "why": "Bigger lesions connect to more of the brain. Volume confounds both the sensitivity map and any comparison against controls.",
+    "designs": [
+      "lnm",
+      "vlsm",
+      "convergent"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-coverage",
+    "section": "Methods",
+    "item": "The minimum number of patients or stimulation volumes required per voxel",
+    "why": "Voxels sampled two or three times generate extreme statistics. The coverage rule bounds where the map can be read.",
+    "designs": [
+      "vlsm",
+      "dbs-sweetspot"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-outcome-formula",
+    "section": "Methods",
+    "item": "Define clinical improvement as a formula, including which items and whether scores are hemi-scores",
+    "why": "'Percentage improvement' hides at least four different quantities. Write the numerator and the denominator.",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-baseline-exclusion",
+    "section": "Methods",
+    "item": "Any minimum baseline severity used to exclude patients, with the reason",
+    "why": "Excluding patients who had little to improve is defensible and standard, but it restricts the outcome range and must be visible.",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "meth-leadloc",
+    "section": "Methods",
+    "item": "The full electrode localization pipeline: coregistration, normalization, brain-shift correction, reconstruction algorithm, and software version",
+    "why": "Every voxel claim rests on where the electrode is believed to be. Brain shift alone moves reconstructions by millimetres.",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-vta",
+    "section": "Methods",
+    "item": "The stimulation volume or electric-field model, its parameters, and the threshold used to binarize it",
+    "why": "The sweet spot is a function of the model. Different models put the same contact's effect in different places.",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-flipping",
+    "section": "Methods",
+    "item": "State the hemisphere convention: flipping, and how bilateral electrodes were handled statistically",
+    "why": "Two electrodes in one patient are not two independent observations. This is the most common inflation of n in the DBS literature.",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-rmap",
+    "section": "Methods",
+    "item": "How the R-map was built: which correlation, across which units, and against which outcome",
+    "why": "The R-map is the paper's central object. Spearman across hemispheres against normalized hemi-score improvement is a different map from Pearson across patients.",
+    "designs": [
+      "dbs-network",
+      "convergent"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-crossval",
+    "section": "Methods",
+    "item": "The cross-validation scheme in full: what was left out, how many folds, and whether the map was rebuilt each fold",
+    "why": "A cross-validation that reuses a map built on all the data is not cross-validation. Say that the map was recomputed within each fold.",
+    "designs": [
+      "dbs-sweetspot",
+      "dbs-network",
+      "convergent"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-outofsample",
+    "section": "Methods",
+    "item": "Identify any held-out cohort and state that it was withheld before the analysis, not after",
+    "why": "A cohort held out from the start is the strongest evidence this design can produce. A cohort held out afterwards is not held out.",
+    "designs": [
+      "dbs-network",
+      "convergent"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "meth-permutation",
+    "section": "Methods",
+    "item": "The permutation scheme for map similarity: what was shuffled, how many iterations",
+    "why": "Two smooth brain maps correlate above zero by construction. Shuffling outcome labels 10,000 times is the genre's standard null.",
+    "designs": [
+      "dbs-network",
+      "convergent",
+      "coordinate-network"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-spatial-null",
+    "section": "Methods",
+    "item": "Say whether a spatial-autocorrelation-preserving null (spin test, BrainSMASH) was used, and if not, why",
+    "why": "Outcome-label permutation controls for the outcome, not for spatial smoothness. Most published papers in this genre skip this; saying so explicitly is what distinguishes a careful one.",
+    "designs": [
+      "convergent",
+      "coordinate-network",
+      "dbs-network"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "meth-covariates",
+    "section": "Methods",
+    "item": "Covariates modelled, including cohort or site dummies, disease severity, and lesion or stimulation volume",
+    "why": "Multi-cohort analyses without a cohort regressor confound the network with the centre.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-correction",
+    "section": "Methods",
+    "item": "The multiple comparison correction, named, for every voxel-wise test",
+    "why": "Voxel-wise tests without a named correction are not interpretable. Where a result is uncorrected, say so in the same sentence.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-software",
+    "section": "Methods",
+    "item": "Every software package with its version",
+    "why": "Lead-DBS v2 and v3 normalize differently. A version-free methods section cannot be reproduced.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-ethics",
+    "section": "Methods",
+    "item": "Ethics approval, the approving body, and the consent or exemption basis",
+    "why": "Required by every journal. Place it with the arm it governs when only one arm involves human subjects prospectively.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-data-availability",
+    "section": "Methods",
+    "item": "Data availability and code availability as separate statements",
+    "why": "Patient imaging is usually restricted; code usually is not. Conflating them lets the code stay unpublished by implication.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "res-cohort-first",
+    "section": "Results",
+    "item": "Open with the cohort: n, sex, age, and the anatomical spread of the causal sites",
+    "why": "The heterogeneity of the sites is the premise of the whole analysis. It belongs in the first paragraph as a fact, with per-region counts.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "res-concessive",
+    "section": "Results",
+    "item": "State the main result as a concession followed by the convergence",
+    "why": "'Although lesion locations were distributed across the brain, 22 of 23 connected to ...' is the genre's signature sentence and it is a good one: it states the problem and the solution in one breath.",
+    "designs": [
+      "lnm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "res-fraction",
+    "section": "Results",
+    "item": "Report overlap as a fraction and a percentage, not as a figure reference",
+    "why": "'13/14 (93%)' is checkable. 'as shown in Figure 2' is not.",
+    "designs": [
+      "lnm",
+      "convergent",
+      "coordinate-network"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "res-stats-inline",
+    "section": "Results",
+    "item": "Every statistic carries its test, its n or degrees of freedom, its p, and its correction",
+    "why": "A bare r or p cannot be evaluated. This is also what makes the paper usable in a later meta-analysis.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "res-ci",
+    "section": "Results",
+    "item": "Report confidence intervals on correlations",
+    "why": "Most papers in this literature omit them and are worse for it: correlations near 0.25 in cohorts of 60 have intervals that touch zero.",
+    "designs": [
+      "all"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "res-circularity-label",
+    "section": "Results",
+    "item": "Label in-sample fits as circular, and withhold their p-values",
+    "why": "An R-map correlated against the outcomes that built it will always fit. Reporting it is useful as a ceiling; reporting its p-value is not defensible.",
+    "designs": [
+      "dbs-network",
+      "dbs-sweetspot",
+      "convergent"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "res-coordinates",
+    "section": "Results",
+    "item": "Tabulate peak coordinates with their statistic and cluster extent",
+    "why": "Coordinates are what makes the result reusable by other groups. Their absence is a standing complaint about this literature.",
+    "designs": [
+      "all"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "res-negative",
+    "section": "Results",
+    "item": "Report the analyses that did not work",
+    "why": "Where one of several a priori maps failed to predict outcome, saying so is what makes the ones that worked believable.",
+    "designs": [
+      "all"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "disc-enumerate",
+    "section": "Discussion",
+    "item": "Open by enumerating the findings in the order the aims were stated",
+    "why": "The aim-to-result-to-finding mirroring is the structural convention of this genre and it makes the paper easy to referee.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "disc-anatomy",
+    "section": "Discussion",
+    "item": "Reconcile the result with independent anatomy or physiology",
+    "why": "A connectivity peak is a statistical object. Tying it to tract anatomy, stimulation physiology, or a prior activation study is what turns it into a claim about the brain.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "disc-surprise",
+    "section": "Discussion",
+    "item": "Where the result disagrees with the textbook, foreground the disagreement and then explain it",
+    "why": "Papers that bury a surprising localization read as evasive. Papers that lead with it and reconcile it read as confident.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "disc-therapeutic-hedge",
+    "section": "Discussion",
+    "item": "State therapeutic implications as a testable hypothesis, not as a recommendation",
+    "why": "The design identifies a candidate target. It does not show that stimulating it helps anyone.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "disc-causal-scope",
+    "section": "Discussion",
+    "item": "Say what kind of causality the design supports",
+    "why": "Lesions and stimulation license causal claims about the site. Connectivity to that site, computed in other people's brains, is an inference layered on top.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "disc-limitations-counter",
+    "section": "Discussion",
+    "item": "Write limitations as concession plus counter, ordered most serious first",
+    "why": "A bare concession invites the reviewer to finish the sentence. Every strong paper in this literature pairs each limitation with the reason the finding survives it.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "disc-conclusion",
+    "section": "Discussion",
+    "item": "Close in two or three sentences: what was found, what it may be good for, what has to happen next",
+    "why": "The convention ends on prospective validation. Anything longer reads as padding.",
+    "designs": [
+      "all"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "fig-schematic",
+    "section": "Figures",
+    "item": "A methods schematic showing sources becoming maps becoming the convergence",
+    "why": "Readers of this genre expect to see the pipeline before the results. It is usually Figure 1.",
+    "designs": [
+      "all"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "fig-threshold-in-caption",
+    "section": "Figures",
+    "item": "Restate the threshold and the correction inside every caption",
+    "why": "Figures are read out of order and lifted into talks. A caption that cannot stand alone will be misread.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "fig-overlay-convention",
+    "section": "Figures",
+    "item": "Overlay the second modality's map on the first so convergence is visible without a statistic",
+    "why": "The convergence figure is the paper's argument in one panel. Side-by-side panels make the reader do the work.",
+    "designs": [
+      "convergent"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "fig-scatter",
+    "section": "Figures",
+    "item": "Show predicted against empirical outcome as a scatter with its confidence band",
+    "why": "A correlation coefficient hides leverage points. In cohorts of this size, one patient often carries the result.",
+    "designs": [
+      "dbs-network",
+      "dbs-sweetspot",
+      "convergent"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "fig-colorbar",
+    "section": "Figures",
+    "item": "Label every colour bar with its statistic and its units",
+    "why": "T, R, and z maps look identical and mean different things.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "back-funding",
+    "section": "Back matter",
+    "item": "Funding with grant numbers",
+    "why": "Required by funders and journals.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "back-coi",
+    "section": "Back matter",
+    "item": "Competing interests, including patents on connectivity-based targeting and industry consultancies",
+    "why": "This field has dense industry ties and named patents on the methods themselves. Omissions here are noticed.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "back-contributions",
+    "section": "Back matter",
+    "item": "Author contributions",
+    "why": "Standard, and it settles authorship disputes before they start.",
+    "designs": [
+      "all"
+    ],
+    "severity": "expected"
+  },
+  {
+    "id": "back-code",
+    "section": "Back matter",
+    "item": "Code availability with a URL",
+    "why": "Most of this literature runs on Lead-DBS and FSL. Saying which version, in which repository, is what makes the analysis rerunnable.",
+    "designs": [
+      "all"
+    ],
+    "severity": "required"
+  }
+]

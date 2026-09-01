@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "lnm-writer",
+  "displayName": "LNM Writer",
+  "version": "0.1.0",
+  "description": "Write, review, and illustrate lesion network mapping and connectome-based localization neuroimaging papers.",
+  "author": {
+    "name": "Niels Pacheco-Barrios",
+    "url": "https://github.com/nielspac177"
+  },
+  "homepage": "https://github.com/nielspac177/lnm-writer",
+  "repository": "https://github.com/nielspac177/lnm-writer",
+  "license": "MIT",
+  "keywords": [
+    "neuroimaging",
+    "lesion-network-mapping",
+    "connectome",
+    "deep-brain-stimulation",
+    "scientific-writing"
+  ]
+}
