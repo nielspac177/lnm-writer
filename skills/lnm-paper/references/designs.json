@@ -541,7 +541,7 @@
   },
   {
     "id": "dbs-network",
-    "name": "DBS network mapping",
+    "name": "Intervention network mapping (DBS, focused ultrasound, TMS)",
     "aliases": [
       "DBS network mapping",
       "DBS connectivity",
@@ -549,9 +549,14 @@
       "optimal connectivity profile",
       "connectomic DBS",
       "fiber filtering",
-      "fibre filtering"
+      "fibre filtering",
+      "intervention network mapping",
+      "therapeutic network mapping",
+      "FUS network mapping",
+      "lesion network mapping of therapeutic lesions",
+      "ablation network mapping"
     ],
-    "oneLine": "Connectivity from the stimulation volume to the rest of the brain predicts clinical outcome, defining an optimal connectivity profile rather than an optimal coordinate.",
+    "oneLine": "Connectivity from the intervention site to the rest of the brain predicts clinical outcome, defining an optimal connectivity profile rather than an optimal coordinate.",
     "signals": [
       "r-map",
       "optimal connectivity profile",
@@ -574,7 +579,21 @@
       "electric field",
       "stimulation volume",
       "clinical improvement",
-      "electrode localization"
+      "electrode localization",
+      "focused ultrasound",
+      "mrgfus",
+      "thalamotomy",
+      "ablation",
+      "ablative",
+      "radiofrequency lesion",
+      "gamma knife",
+      "therapeutic lesion",
+      "treatment site",
+      "percentage improvement",
+      "crst",
+      "predicts outcome",
+      "explains improvement",
+      "graded outcome"
     ],
     "counterSignals": [
       "case reports of lesions",
@@ -583,9 +602,9 @@
     ],
     "mandatoryAnalyses": [
       {
-        "id": "electrode-localization",
-        "label": "Full electrode localization pipeline including brain-shift correction",
-        "why": "Connectivity is seeded from the reconstructed stimulation volume, so localization error propagates into every map.",
+        "id": "site-localization",
+        "label": "Full localization pipeline for the intervention site, in standard space",
+        "why": "Connectivity is seeded from the reconstructed intervention site, so localization error propagates into every map. For implanted electrodes this includes brain-shift correction; for an ablative lesion it includes who segmented it and on which sequence.",
         "keywords": [
           "lead-dbs",
           "brain shift",
@@ -593,7 +612,16 @@
           "coregistration",
           "normalization",
           "ants",
-          "warpdrive"
+          "warpdrive",
+          "segmented",
+          "segmentation",
+          "normalized to mni",
+          "normalised to mni",
+          "normalization",
+          "normalisation",
+          "traced",
+          "delineated",
+          "mni space"
         ]
       },
       {
@@ -659,15 +687,20 @@
       },
       {
         "id": "hemisphere-dependence",
-        "label": "Handling of two hemispheres per patient",
-        "why": "Bilateral electrodes give two observations from one brain and one connectome; treating them as independent inflates n.",
+        "label": "Handling of more than one intervention site per patient",
+        "why": "Two sites in one patient are two observations from one brain, one connectome, and one disease course. Treating them as independent inflates n. A unilateral cohort sidesteps this and should say so.",
         "keywords": [
           "hemisphere",
           "hemiscore",
           "mixed model",
           "within-patient",
           "flipped",
-          "bilateral"
+          "bilateral",
+          "unilateral",
+          "one side",
+          "single hemisphere",
+          "left-sided only",
+          "right-sided only"
         ]
       }
     ],

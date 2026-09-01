@@ -319,7 +319,7 @@
   {
     "id": "meth-leadloc",
     "section": "Methods",
-    "item": "The full electrode localization pipeline: coregistration, normalization, brain-shift correction, reconstruction algorithm, and software version",
+    "item": "The full localization pipeline for the intervention site: coregistration, normalization, brain-shift correction for implanted hardware, the reconstruction or segmentation method, and software versions",
     "why": "Every voxel claim rests on where the electrode is believed to be. Brain shift alone moves reconstructions by millimetres.",
     "designs": [
       "dbs-sweetspot",
@@ -331,7 +331,7 @@
   {
     "id": "meth-vta",
     "section": "Methods",
-    "item": "The stimulation volume or electric-field model, its parameters, and the threshold used to binarize it",
+    "item": "The model of the affected tissue and its parameters: a stimulation volume or electric field for DBS, or the segmented lesion and the sequence it was drawn on for an ablative intervention",
     "why": "The sweet spot is a function of the model. Different models put the same contact's effect in different places.",
     "designs": [
       "dbs-sweetspot",

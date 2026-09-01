@@ -257,15 +257,17 @@
     "expectAny": [
       "brain[- ]shift",
       "pneumocephalus",
-      "brain shift correction"
+      "brain shift correction",
+      "no post-?operative pneumocephalus",
+      "brain shift"
     ],
     "message": "Electrode localization is described without a brain-shift correction step.",
     "fix": "State whether brain shift was corrected, for example 'the brain-shift correction step in Lead-DBS was applied', or say explicitly that it was not and why.",
     "onlyIfAny": [
       "electrode",
       "lead[- ]?dbs",
-      "\\bVTA\\b",
-      "volume of tissue activated"
+      "\\bDBS\\b",
+      "implant"
     ]
   },
   {
@@ -289,7 +291,11 @@
       "V/mm",
       "conductivit",
       "\u00c5str\u00f6m|Astrom",
-      "activation threshold"
+      "activation threshold",
+      "segmented",
+      "segmentation",
+      "lesion volume",
+      "lesion was (traced|delineated|drawn)"
     ],
     "message": "Stimulation volumes are used but the model producing them is not described.",
     "fix": "Name the model, its conductivity assumptions, the activation threshold, and the source of the per-patient stimulation parameters.",
