@@ -429,6 +429,106 @@ def test_trim_crops_to_content():
     assert trimmed.shape[0] == 24 and trimmed.shape[1] == 24
 
 
+# ----------------------------------------------------------------- tracts ---
+
+def _write_fibers(path, streamlines, *, transposed=False, v73=False):
+    """Write a Lead-DBS fibre file in either on-disk layout."""
+    import scipy.io as sio
+
+    counts = np.array([[len(sl)] for sl in streamlines], dtype=float)
+    rows = []
+    for i, sl in enumerate(streamlines, start=1):
+        block = np.column_stack([np.asarray(sl, dtype=float), np.full(len(sl), i)])
+        rows.append(block)
+    fibers = np.vstack(rows)
+    if transposed:
+        fibers = fibers.T
+        counts = counts.T
+    sio.savemat(path, {"fibers": fibers, "idx": counts, "ea_fibformat": "1.0"},
+                do_compression=False, format="5" if not v73 else "5")
+    return path
+
+
+def _toy_streamlines():
+    return [np.column_stack([np.full(6, -12.0), np.linspace(-20, 10, 6), np.linspace(0, 30, 6)]),
+            np.column_stack([np.full(4, -14.0), np.linspace(-18, 4, 4), np.linspace(2, 24, 4)])]
+
+
+def test_load_fibers_reads_the_row_major_layout(tmp_path):
+    from lnmfig import tracts
+
+    path = _write_fibers(tmp_path / "t.mat", _toy_streamlines())
+    loaded = tracts.load_fibers(path)
+    assert [len(sl) for sl in loaded] == [6, 4]
+    assert loaded[0][0] == pytest.approx([-12.0, -20.0, 0.0])
+
+
+def test_load_fibers_transposes_when_needed(tmp_path):
+    """A v7.3 file arrives as 4 x N. Rendering it untransposed gives plausible noise."""
+    from lnmfig import tracts
+
+    upright = tracts.load_fibers(_write_fibers(tmp_path / "a.mat", _toy_streamlines()))
+    flipped = tracts.load_fibers(
+        _write_fibers(tmp_path / "b.mat", _toy_streamlines(), transposed=True))
+    assert len(upright) == len(flipped)
+    for one, other in zip(upright, flipped):
+        assert one == pytest.approx(other)
+
+
+def test_load_fibers_rejects_an_inconsistent_index(tmp_path):
+    import scipy.io as sio
+    from lnmfig import tracts
+
+    path = tmp_path / "bad.mat"
+    sio.savemat(path, {"fibers": np.zeros((10, 4)), "idx": np.array([[3.0], [3.0]])})
+    with pytest.raises(ValueError, match="sums to 6 but"):
+        tracts.load_fibers(path)
+
+
+def test_load_fibers_rejects_a_non_fibre_file(tmp_path):
+    import scipy.io as sio
+    from lnmfig import tracts
+
+    path = tmp_path / "other.mat"
+    sio.savemat(path, {"something": np.zeros((4, 4))})
+    with pytest.raises(ValueError, match="not a Lead-DBS fibre file"):
+        tracts.load_fibers(path)
+
+
+def test_subsampling_is_deterministic_and_keeps_whole_streamlines(tmp_path):
+    from lnmfig import tracts
+
+    many = [np.column_stack([np.full(5, i), np.arange(5.0), np.arange(5.0)]) for i in range(50)]
+    path = _write_fibers(tmp_path / "many.mat", many)
+    first = tracts.load_fibers(path, max_streamlines=8, seed=0)
+    again = tracts.load_fibers(path, max_streamlines=8, seed=0)
+    assert len(first) == 8
+    assert all(len(sl) == 5 for sl in first)
+    for one, other in zip(first, again):
+        assert one == pytest.approx(other)
+
+
+def test_thinning_keeps_the_endpoint(tmp_path):
+    """A tube that stops short of the bundle's end is visibly truncated."""
+    from lnmfig import tracts
+
+    long_line = [np.column_stack([np.zeros(21), np.arange(21.0), np.zeros(21)])]
+    path = _write_fibers(tmp_path / "long.mat", long_line)
+    thinned = tracts.load_fibers(path, thin=5)[0]
+    assert len(thinned) < 21
+    assert thinned[-1][1] == pytest.approx(20.0)
+
+
+def test_polyline_block_packs_every_point():
+    pytest.importorskip("pyvista")
+    from lnmfig.leaddbs import _polyline_block
+
+    streamlines = _toy_streamlines()
+    block = _polyline_block(streamlines)
+    assert block.n_points == sum(len(sl) for sl in streamlines)
+    assert block.n_cells == len(streamlines)
+
+
 # ------------------------------------------------- optional renderers ------
 
 nilearn = pytest.importorskip("nilearn", reason="surface rendering needs nilearn")

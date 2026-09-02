@@ -242,6 +242,9 @@ _VIEWS = {
     # nucleus, which is anatomically true and useless as a figure.
     "oblique": ((-0.45, 1.0, 0.55), (0, 0, 1)),
     "lateral-oblique": ((-1.0, 0.75, 0.45), (0, 0, 1)),
+    # A true sagittal camera, anterior to the left. This is the Lead-DBS default for a
+    # tract figure and the view these bundles are conventionally shown in.
+    "sagittal": ((-1, 0, 0), (0, 0, 1)),
     "anterior": ((0, 1, 0), (0, 0, 1)),
     "posterior": ((0, -1, 0), (0, 0, 1)),
     "left": ((-1, 0, 0), (0, 0, 1)),
@@ -261,12 +264,16 @@ _STRUCTURE_COLORS = ["#4878a8", "#a8577a", "#4a8f68", "#b08030", "#7a6a9c",
 # it. Structures floating on white with no hull read as a chart, which is what the first
 # version of this function produced.
 _SCENES = {
-    "leaddbs": {"background": "#000000", "glass_color": "#c8c8c8", "glass_opacity": 0.11,
-                "opacity": 0.85, "glass_default": True, "label_color": "#ffe14d"},
+    # The dark variant Lead-DBS exports by default.
+    "leaddbs": {"background": "#000000", "glass_color": "#9ea8b8", "glass_opacity": 0.055,
+                "opacity": 0.85, "glass": "cortex", "label_color": "#ffe14d"},
+    # The same scene on white, for a figure that will be printed on paper.
+    "leaddbs-light": {"background": "#ffffff", "glass_color": "#7c8698", "glass_opacity": 0.062,
+                      "opacity": 0.85, "glass": "cortex", "label_color": "#4a4a4a"},
     "paper": {"background": "#ffffff", "glass_color": "#8a8a8a", "glass_opacity": 0.09,
-              "opacity": 0.7, "glass_default": True, "label_color": "#5d5a56"},
+              "opacity": 0.7, "glass": "brainmask", "label_color": "#5d5a56"},
     "bare": {"background": "#ffffff", "glass_color": "#8a8a8a", "glass_opacity": 0.05,
-             "opacity": 0.55, "glass_default": False, "label_color": "#5d5a56"},
+             "opacity": 0.55, "glass": None, "label_color": "#5d5a56"},
 }
 
 # Where each orientation letter sits, as a direction from the scene centre.
@@ -279,6 +286,7 @@ _VIEW_LABELS = {
     "left": ("P", "A", "S", "I"), "right": ("A", "P", "S", "I"),
     "superior": ("L", "R", "A", "P"), "inferior": ("L", "R", "P", "A"),
     "oblique": ("L", "R", "S", "I"), "lateral-oblique": ("P", "A", "S", "I"),
+    "sagittal": ("P", "A", "S", "I"),
 }
 
 
@@ -332,8 +340,13 @@ def _smooth_polydata(vertices, faces, *, iterations: int = 30):
 
 
 def render_structures(
-    structures,
+    structures=None,
     *,
+    tracts=None,
+    tract_colors=None,
+    max_streamlines: int = 220,
+    tube_radius: float = 0.1,
+    tract_opacity: float = 0.55,
     points=None,
     trajectories=None,
     glass=None,
@@ -346,6 +359,9 @@ def render_structures(
     point_radius: float = 0.7,
     background: str | None = None,
     orientation_labels: bool = True,
+    hemi: str = "lh",
+    root=None,
+    projection: str = "orthographic",
     window_size: tuple = (1500, 1400),
     zoom: float = 1.0,
     level: float | None = None,
@@ -383,8 +399,9 @@ def render_structures(
     background = background if background is not None else preset["background"]
     opacity = opacity if opacity is not None else preset["opacity"]
     glass_opacity = glass_opacity if glass_opacity is not None else preset["glass_opacity"]
-    if glass is None and preset["glass_default"]:
-        glass = _template_brainmask()
+    if glass is None:
+        glass = preset["glass"]
+    structures = dict(structures or {})
 
     if engine == "matplotlib" or (engine == "auto" and not _has_pyvista()):
         return _render_structures_matplotlib(
@@ -414,11 +431,17 @@ def render_structures(
 
     hull_bounds = None
     if glass is not None:
-        vertices, faces = structure_mesh(glass, level=level, smooth_mm=1.4)
-        hull = _smooth_polydata(vertices, faces, iterations=40)
+        if glass == "cortex":
+            from .tracts import cortex_mesh
+
+            vertices, faces = cortex_mesh(hemi=hemi, root=root)
+        else:
+            source = _template_brainmask() if glass == "brainmask" else glass
+            vertices, faces = structure_mesh(source, level=level, smooth_mm=1.4)
+        hull = _smooth_polydata(vertices, faces, iterations=12 if glass == "cortex" else 40)
         plotter.add_mesh(hull, color=preset["glass_color"], opacity=glass_opacity,
-                         specular=0.05, smooth_shading=True, show_scalar_bar=False,
-                         backface_culling=False)
+                         specular=0.05, ambient=0.45, diffuse=0.55, smooth_shading=True,
+                         show_scalar_bar=False, backface_culling=False)
         hull_bounds = (vertices.min(axis=0), vertices.max(axis=0))
         bounds.append(hull_bounds)
 
@@ -433,6 +456,28 @@ def render_structures(
         )
         rendered[label] = palette[i % len(palette)]
         bounds.append((vertices.min(axis=0), vertices.max(axis=0)))
+
+    if tracts:
+        from .tracts import OKABE_ITO, load_fibers
+
+        defaults = [OKABE_ITO[k] for k in ("reddish_purple", "bluish_green", "amber",
+                                           "sky_blue", "yellow", "vermillion", "blue")]
+        chosen = dict(tract_colors or {})
+        for i, (label, source) in enumerate(dict(tracts).items()):
+            streamlines = (source if isinstance(source, (list, tuple))
+                           else load_fibers(source, max_streamlines=max_streamlines, thin=5))
+            if not streamlines:
+                continue
+            color = chosen.get(label, defaults[i % len(defaults)])
+            bundle = _polyline_block(streamlines)
+            plotter.add_mesh(
+                bundle.tube(radius=tube_radius, n_sides=6, capping=False),
+                color=color, opacity=tract_opacity, smooth_shading=True,
+                specular=0.25, ambient=0.30, diffuse=0.80, show_scalar_bar=False,
+            )
+            rendered[label] = color
+            stacked = _np.vstack(streamlines)
+            bounds.append((stacked.min(axis=0), stacked.max(axis=0)))
 
     if trajectories is not None:
         for line in trajectories:
@@ -456,7 +501,9 @@ def render_structures(
         bounds.append((points.min(axis=0), points.max(axis=0)))
 
     if not bounds:
-        raise ValueError("Nothing to render: pass at least one structure, point, or glass mask.")
+        raise ValueError(
+            "Nothing to render. Pass structures=, tracts=, points=, or a glass hull."
+        )
 
     frame = hull_bounds if hull_bounds is not None else (
         _np.min([b[0] for b in bounds], axis=0), _np.max([b[1] for b in bounds], axis=0))
@@ -466,7 +513,18 @@ def render_structures(
     direction, up = _VIEWS[view]
     position = centre + _np.asarray(direction, dtype=float) * radius * 2.2
     plotter.camera_position = [tuple(position), tuple(centre), up]
-    plotter.camera.zoom(zoom)
+    # Lead-DBS renders orthographically. Under perspective the near end of a long bundle
+    # is drawn larger than the far end, so two tracts of equal length look unequal.
+    if projection == "orthographic":
+        plotter.camera.enable_parallel_projection()
+        # Under parallel projection the framing comes from parallel_scale, the half-height
+        # of the viewport in world units, and not from camera distance. Leaving it at the
+        # default frames a few millimetres of the scene, which looks like a rendering
+        # failure rather than a camera one.
+        span = float(_np.max(frame[1] - frame[0]))
+        plotter.camera.parallel_scale = span * 0.55 / max(zoom, 1e-6)
+    else:
+        plotter.camera.zoom(zoom)
 
     # Two lights rather than one: a key light gives the specular highlight that reads as a
     # curved surface, and a dim fill keeps the far side from going black.
@@ -541,6 +599,28 @@ def structures_panel(image, labels=None, *, ax=None, title=None, figsize=(3.2, 2
     if title:
         ax.set_title(title, fontsize=8, pad=3)
     return ax
+
+
+def _polyline_block(streamlines):
+    """Pack many streamlines into one PolyData of polylines.
+
+    One actor per streamline would mean hundreds of actors per bundle, which VTK renders
+    slowly and which makes transparency ordering worse. Packing them into a single mesh
+    keeps one actor per tract.
+    """
+    pv = require("pyvista")
+    import numpy as _np
+
+    points, lines, offset = [], [], 0
+    for line in streamlines:
+        line = _np.asarray(line, dtype=float)
+        points.append(line)
+        lines.append(_np.hstack([len(line), _np.arange(offset, offset + len(line))]))
+        offset += len(line)
+    mesh = pv.PolyData()
+    mesh.points = _np.vstack(points)
+    mesh.lines = _np.hstack(lines)
+    return mesh
 
 
 def _has_pyvista() -> bool:

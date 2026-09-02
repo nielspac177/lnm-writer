@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0
+
+Lead-DBS renders now draw tracts, which is what they were missing.
+
+- **`lnmfig.tracts`** reads Lead-DBS streamline atlases in both on-disk layouts (v5
+  `N x 4`, v7.3 HDF5 `4 x N`), validates the run-length index against the point count,
+  and subsamples whole streamlines deterministically.
+- `render_structures` takes `tracts=`, drawing each bundle as one tube mesh, plus a
+  `sagittal` view, an orthographic camera with explicit parallel framing, the Okabe-Ito
+  bundle palette, and `leaddbs` / `leaddbs-light` scene presets.
+- The glass brain now comes from the Lead-DBS cortex surface rather than a brain-mask
+  isosurface, which removes the voxel terracing from the hull silhouette.
+- New `lnmfig tracts` CLI subcommand.
+
 ## 0.2.1
 
 Fixes both figures that looked wrong.

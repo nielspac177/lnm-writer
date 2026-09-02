@@ -119,6 +119,21 @@ def main(argv=None) -> int:
     p.add_argument("name", nargs="?", default=None)
     p.add_argument("--root", default=None)
 
+    p = sub.add_parser("tracts", help="Lead-DBS streamline atlases in a glass brain")
+    p.add_argument("--tract", action="append", required=True, metavar="ATLAS:NAME",
+                   help="repeatable, e.g. --tract 'DBS Tractography Atlas (Middlebrooks 2020):DRTT'")
+    p.add_argument("--structure", action="append", default=[], metavar="ATLAS:NAME",
+                   help="repeatable, drawn as a solid white body")
+    p.add_argument("-o", "--output", required=True)
+    p.add_argument("--view", default="sagittal")
+    p.add_argument("--scene", default="leaddbs-light",
+                   help="leaddbs (black), leaddbs-light (white), paper, bare")
+    p.add_argument("--hemi", default="lh")
+    p.add_argument("--max-streamlines", type=int, default=220)
+    p.add_argument("--root", default=None)
+    p.add_argument("--dpi", type=int, default=400)
+    p.add_argument("--formats", default="png,pdf")
+
     p = sub.add_parser("mesh", help="export a structure as an STL mesh")
     p.add_argument("structure", help="NIfTI structure image")
     p.add_argument("-o", "--output", required=True)
@@ -130,6 +145,68 @@ def main(argv=None) -> int:
     import matplotlib
 
     matplotlib.use("Agg")
+
+    if args.command == "tracts":
+        import matplotlib.pyplot as plt
+
+        from .leaddbs import atlas_structures, render_structures
+        from .style import apply_style
+        from .tracts import OKABE_ITO, tract_path
+
+        palette = [OKABE_ITO[k] for k in ("reddish_purple", "bluish_green", "amber",
+                                          "sky_blue", "yellow", "vermillion", "blue")]
+
+        def split(spec, flag):
+            atlas, _, name = spec.rpartition(":")
+            if not atlas or not name:
+                raise SystemExit(f"{flag} wants 'Atlas Name:ITEM', got {spec!r}")
+            return atlas, name
+
+        bundles, colors = {}, {}
+        for i, spec in enumerate(args.tract):
+            atlas, name = split(spec, "--tract")
+            label = name.replace("_", " ")
+            bundles[label] = tract_path(atlas, name, hemi=args.hemi, root=args.root)
+            colors[label] = palette[i % len(palette)]
+
+        structures = {}
+        for spec in args.structure:
+            atlas, name = split(spec, "--structure")
+            structures[name] = atlas_structures(atlas, root=args.root)[args.hemi][name]
+
+        image, _ = render_structures(
+            structures, tracts=bundles, tract_colors=colors,
+            colors=["#ffffff"] * max(len(structures), 1),
+            opacity={k: 0.85 for k in structures}, view=args.view, scene=args.scene,
+            hemi=args.hemi, root=args.root, max_streamlines=args.max_streamlines,
+            orientation_labels=False, return_labels=True, window_size=(1800, 1500),
+        )
+
+        apply_style()
+        dark = args.scene == "leaddbs"
+        figure, ax = plt.subplots(figsize=(3.6, 3.0))
+        ax.imshow(image)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        for side in ax.spines.values():
+            side.set_visible(False)
+        for label, color in colors.items():
+            ax.plot([], [], color=color, lw=2.4, label=label)
+        ax.legend(frameon=False, fontsize=6.2, loc="lower left", handlelength=1.5,
+                  labelspacing=0.28, labelcolor="white" if dark else "black")
+        ground = "black" if dark else "white"
+        figure.patch.set_facecolor(ground)
+        written = []
+        for suffix in formats:
+            path = Path(args.output).with_suffix(f".{suffix}")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            figure.savefig(path, dpi=args.dpi, facecolor=ground, bbox_inches="tight")
+            written.append(path)
+        print(f"wrote {', '.join(str(w) for w in written)}")
+        print(f"  tracts: {', '.join(bundles)}")
+        print(f"  streamlines per tract: up to {args.max_streamlines}, seed 0")
+        print(f"  view: {args.view}, orthographic, scene {args.scene}")
+        return 0
 
     if args.command == "audit":
         from .audit import audit_figure

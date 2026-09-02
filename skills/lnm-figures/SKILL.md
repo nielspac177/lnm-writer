@@ -158,11 +158,44 @@ image, labels = render_structures(
 structures_panel(image, labels, title="DISTAL atlas, left hemisphere")
 ```
 
-Three things make it read as a Lead-DBS scene rather than a chart, and all three are
-defaults in `scene="leaddbs"`:
+### Tracts are what make it look like Lead-DBS
 
-- **The glass brain.** Structures floating with no hull have no anatomical context and
-  read as abstract blobs. The template brain mask is drawn as a faint translucent hull.
+A render of nuclei alone reads as a diagram of blobs. The streamline bundles are the
+anatomy the figure is about, and their absence is the single biggest reason a Python
+render fails to look like a Lead-DBS one.
+
+```bash
+lnmfig tracts \
+  --tract "DBS Tractography Atlas (Middlebrooks 2020):DRTT" \
+  --tract "DBS Tractography Atlas (Middlebrooks 2020):NDRTT" \
+  --tract "Essential Tremor Hypointensity (Neudorfer 2022):CerebellothalamicTract" \
+  --structure "DISTAL Medium (Ewert 2017):VIM" \
+  --scene leaddbs -o fig_tracts
+```
+
+`lnmfig.tracts` reads Lead-DBS fibre atlases directly. They come in two on-disk layouts:
+MATLAB v5 stores `fibers` as `N x 4` of `[x, y, z, streamline id]`, while v7.3 writes
+HDF5 with the dimensions reversed, so the same array arrives as `4 x N`. The loader
+decides from the shape and then checks that the run-length index accounts for every
+point, because a silently transposed fibre array still renders — as a cloud of noise that
+looks like a tractography failure rather than a bug.
+
+Defaults that match the published renders: 220 streamlines per bundle at a fixed seed,
+every fifth point kept, drawn as 0.1 mm-radius tubes at 0.55 opacity, orthographic
+camera, Okabe-Ito colours.
+
+### Everything else that makes the scene
+
+Four things, all defaults in `scene="leaddbs"` (black) and `scene="leaddbs-light"`
+(white):
+
+- **The glass brain, from the cortex surface.** Lead-DBS draws its hull from
+  `cortex/CortexLowRes_15000V.mat`, not from a thresholded brain mask. The difference
+  shows: a mask isosurface carries voxel terracing and a blocky outline, while the cortex
+  mesh gives the smooth silhouette the published renders have.
+- **An orthographic camera.** Under perspective the near end of a long bundle draws larger
+  than the far end, so two tracts of equal length look unequal. Framing then comes from
+  `parallel_scale`, not camera distance.
 - **Orientation letters, not a legend.** VTK cannot typeset, so the scene carries only
   the four single letters that say which way the reader is looking. Labels with words in
   them go in the matplotlib layer, via `structures_panel`, where they match the rest of
