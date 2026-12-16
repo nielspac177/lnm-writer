@@ -20,6 +20,7 @@ The knowledge base was distilled from a close structural reading of fourteen pub
 | Plan the figure set, sized to a journal's column | `lnm-figures` | `lnm_figure_plan` |
 | Check a caption for the elements the genre requires | `lnm-figures` | `lnm_caption_check` |
 | Render brain figures, and audit a finished figure file | `lnm-figures` | `lnmfig` command |
+| Find exemplar electrophysiology figures from high-impact papers | `lnm-ephys-figures` | `lnm_find_figures`, `lnm_figlib_status` |
 
 The server holds no model and writes no prose. It serves the structure of the genre; the calling agent does the writing. Pixels are a separate concern: `lnmfig`, the Python package in this repository, does the rendering.
 
@@ -130,6 +131,23 @@ npm run corpus:build -- /path/to/papers
 
 The index is written to `~/.lnm-writer/corpus` (override with `LNM_CORPUS_DIR`), **never inside this package**: it contains text from copyrighted papers, and this repository ships none. Section labels are inferred from PDF layout and can be wrong on two-column pages; page numbers are the PDF's own.
 
+### Figure library: exemplar figures from high-impact papers
+
+Two tools search a local library of published figures by the **message** a figure conveys, not only its plot type: ask for "single neurons fire before interictal discharges across cortical depth" and get figures that showed something comparable.
+
+- **`lnm_figlib_status`** — whether the library is built, figures per domain and type.
+- **`lnm_find_figures`** — exemplar figures with message, "why it works" (a curator's annotation, marked as such), figure types, colormap, panel layout, caption excerpt, journal, year, citation count, DOI, and a local image path for CC-BY papers. Same hybrid retrieval as the corpus, plus a small boost for journal tier and citations; at most two figures per paper.
+
+The electrophysiology library covers EEG/MEG (topoplots, ERPs, time-frequency, source maps, connectivity), sEEG/ECoG (electrode renders, high-gamma, seizure onset and spread, CCEPs, HFOs), single units and Neuropixels (rasters, PSTHs, waveforms, tuning curves, population trajectories, decoding, probe maps), LFP (spectra, phase-amplitude coupling) and DBS (beta bursts, evoked potentials, closed loop). The neuroimaging library uses the same index (`domain: "neuroimaging"`).
+
+```bash
+npm run figlib:harvest -- --domain ephys --per-query 25   # CC-BY figures from PubMed Central, with images
+# add --license open to keep every open-access figure locally; non-CC-BY ones are marked view-only
+npm run figlib:build
+```
+
+The harvester searches PubMed Central for CC-BY articles in the journals of `knowledge/figlib-journals.json`, one query per figure type in `knowledge/figlib-<domain>.json`, adds OpenAlex citation counts, and downloads images from the PMC Open Access S3 bucket. Paywalled landmark figures can be added by hand as description-plus-DOI entries; Claude-written "why it works" annotations go in a separate file. The `lnm-ephys-figures` skill describes both. Everything is stored in `~/.lnm-writer/figlib` (override with `LNM_FIGLIB_DIR`), **never inside this package**: captions and images belong to their authors.
+
 ### What the audit is and is not
 
 It is a text search for required reporting elements. It tells you whether a manuscript says an analysis was done; it cannot tell you whether the analysis was done well. A clean audit is a floor, not a verdict.
@@ -137,8 +155,8 @@ It is a text search for required reporting elements. It tells you whether a manu
 ## Repository layout
 
 ```
-knowledge/          single source of truth: 5 markdown documents + 8 JSON data files
-skills/             three Agent Skills, each with a committed copy of the references it reads
+knowledge/          single source of truth: 6 markdown documents + 10 JSON data files
+skills/             four Agent Skills, each with a committed copy of the references it reads
 src/                MCP server (TypeScript, stdio, @modelcontextprotocol/sdk)
 lnmfig/             the figure toolkit (Python, nilearn + SUITPy + matplotlib)
 scripts/            sync-knowledge.mjs keeps the skill copies identical to knowledge/

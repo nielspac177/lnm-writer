@@ -1,0 +1,153 @@
+{
+  "_note": "Electrophysiology figure taxonomy for the figure library. `keywords` classify a figure from its caption (case-insensitive, whole words; a trailing * matches any ending). `query` is the PubMed Central search used to harvest papers that likely contain that figure type. Add a type here, not in code.",
+  "domain": "ephys",
+  "families": {
+    "eeg_meg": ["topoplot", "erp", "time_frequency", "source_localization", "connectivity"],
+    "intracranial": ["electrode_render", "high_gamma", "seizure", "ccep", "hfo"],
+    "single_unit": ["raster", "psth", "waveform", "tuning_curve", "population_trajectory", "decoding", "probe_map"],
+    "lfp": ["lfp_spectrum", "pac"],
+    "dbs": ["beta_burst", "dbs_evoked", "closed_loop"]
+  },
+  "types": [
+    {
+      "id": "topoplot",
+      "label": "Scalp topography (topoplot)",
+      "keywords": ["topograph*", "topoplot*", "scalp map*", "scalp distribution*", "sensor map*"],
+      "query": "(topography OR topographic OR \"scalp map\" OR \"scalp distribution\") AND (EEG OR MEG OR electroencephalography OR magnetoencephalography)"
+    },
+    {
+      "id": "erp",
+      "label": "Event-related potential / field",
+      "keywords": ["event-related potential*", "ERP", "ERPs", "event-related field*", "ERF", "ERFs", "grand average*", "mismatch negativity", "P300", "P3b", "N400", "N170"],
+      "query": "(\"event-related potential\" OR \"event-related potentials\" OR \"event-related field\" OR ERP) AND (EEG OR MEG)"
+    },
+    {
+      "id": "time_frequency",
+      "label": "Time-frequency map",
+      "keywords": ["time-frequency", "time–frequency", "spectrogram*", "ERSP", "event-related spectral perturbation*", "wavelet", "induced power"],
+      "query": "(\"time-frequency\" OR spectrogram OR ERSP) AND (EEG OR MEG OR intracranial OR LFP OR ECoG)"
+    },
+    {
+      "id": "source_localization",
+      "label": "Source localisation on the cortex",
+      "keywords": ["source locali*", "source reconstruct*", "source estimat*", "beamform*", "LCMV", "eLORETA", "sLORETA", "minimum norm", "MNE", "dSPM", "dipole*"],
+      "query": "(\"source localization\" OR \"source reconstruction\" OR beamformer OR LORETA OR \"minimum norm\") AND (EEG OR MEG)"
+    },
+    {
+      "id": "connectivity",
+      "label": "Electrophysiological connectivity",
+      "keywords": ["functional connectivity", "coherence", "phase-locking value", "PLV", "Granger", "phase lag index", "wPLI", "directed connectivity", "phase synchron*", "information flow"],
+      "query": "(coherence OR \"phase locking\" OR Granger OR \"phase lag index\" OR \"directed connectivity\") AND (EEG OR MEG OR intracranial OR ECoG OR LFP)"
+    },
+    {
+      "id": "electrode_render",
+      "label": "Electrode placement on a brain render",
+      "keywords": ["electrode location*", "electrode placement*", "electrode coverage", "electrode position*", "contact location*", "implantation", "recording sites", "electrodes are shown", "electrodes were", "depth electrode*", "subdural grid*", "electrode reconstruction"],
+      "query": "(\"stereo-EEG\" OR SEEG OR stereoelectroencephalography OR electrocorticography OR ECoG OR \"intracranial EEG\") AND (electrode OR electrodes)"
+    },
+    {
+      "id": "high_gamma",
+      "label": "High-gamma / broadband activity map",
+      "keywords": ["high-gamma", "high gamma", "broadband gamma", "high-frequency broadband", "HFB", "HFA", "high-frequency activity"],
+      "query": "(\"high gamma\" OR \"high-gamma\" OR \"broadband gamma\" OR \"high-frequency broadband\") AND (ECoG OR electrocorticography OR intracranial OR SEEG)"
+    },
+    {
+      "id": "seizure",
+      "label": "Seizure onset and propagation",
+      "keywords": ["seizure onset*", "seizure propagation", "seizure spread", "ictal", "epileptogenic zone", "onset zone", "ictal recruitment", "seizure dynamics"],
+      "query": "(\"seizure onset\" OR \"seizure propagation\" OR \"seizure spread\" OR \"epileptogenic zone\") AND (intracranial OR SEEG OR ECoG OR \"stereo-EEG\" OR microelectrode)"
+    },
+    {
+      "id": "ccep",
+      "label": "Cortico-cortical evoked potentials",
+      "keywords": ["cortico-cortical evoked potential*", "CCEP", "CCEPs", "single-pulse electrical stimulation", "single pulse electrical stimulation", "SPES", "evoked responses to stimulation"],
+      "query": "(\"cortico-cortical evoked\" OR CCEP OR \"single pulse electrical stimulation\" OR \"single-pulse electrical stimulation\")"
+    },
+    {
+      "id": "hfo",
+      "label": "High-frequency oscillations and interictal discharges",
+      "keywords": ["high-frequency oscillation*", "HFO", "HFOs", "fast ripple*", "ripple*", "interictal epileptiform discharge*", "interictal spike*", "IED", "IEDs", "sharp-wave ripple*"],
+      "query": "(\"high-frequency oscillations\" OR \"fast ripples\" OR \"interictal epileptiform\" OR \"sharp-wave ripple\" OR \"sharp wave ripples\")"
+    },
+    {
+      "id": "raster",
+      "label": "Spike raster",
+      "keywords": ["raster*", "spike train*"],
+      "query": "(raster) AND (neurons OR \"single unit\" OR \"single-unit\" OR spikes OR Neuropixels)"
+    },
+    {
+      "id": "psth",
+      "label": "Peri-stimulus time histogram",
+      "keywords": ["PSTH", "PSTHs", "peri-stimulus time histogram*", "peristimulus time histogram*", "peri-event time histogram*", "peri-stimulus histogram*", "spike density function*", "firing rate*"],
+      "query": "(PSTH OR \"peristimulus time histogram\" OR \"peri-stimulus time histogram\" OR \"peri-event time histogram\") AND (neurons OR \"single unit\" OR \"single-unit\")"
+    },
+    {
+      "id": "waveform",
+      "label": "Spike waveforms and unit quality",
+      "keywords": ["spike waveform*", "waveform*", "spike sorting", "autocorrelogram*", "inter-spike interval*", "interspike interval*", "ISI", "isolation distance", "L-ratio", "refractory period violation*", "cluster quality"],
+      "query": "(\"spike waveform\" OR \"spike sorting\" OR autocorrelogram OR \"isolation distance\") AND (neurons OR \"single unit\" OR Neuropixels)"
+    },
+    {
+      "id": "tuning_curve",
+      "label": "Tuning curve",
+      "keywords": ["tuning curve*", "tuning", "orientation selectiv*", "direction selectiv*", "place field*", "receptive field*", "preferred direction", "selectivity index"],
+      "query": "(\"tuning curve\" OR \"tuning curves\" OR \"place field\" OR \"orientation selectivity\") AND (neurons OR \"single unit\" OR \"single-unit\")"
+    },
+    {
+      "id": "population_trajectory",
+      "label": "Neural population trajectory",
+      "keywords": ["neural trajector*", "population trajector*", "trajector*", "state space", "state-space", "low-dimensional", "principal component*", "PCA", "dimensionality reduction", "neural manifold*", "demixed", "dPCA", "latent dynamics"],
+      "query": "(\"neural trajectories\" OR \"population dynamics\" OR \"state space\" OR \"neural manifold\" OR \"low-dimensional\") AND (neurons OR Neuropixels OR \"population activity\")"
+    },
+    {
+      "id": "decoding",
+      "label": "Decoding over time",
+      "keywords": ["decoding accuracy", "decoding performance", "decoder*", "decoded", "classifier accuracy", "cross-temporal generalization", "temporal generalization"],
+      "query": "(\"decoding accuracy\" OR decoder OR \"temporal generalization\") AND (neurons OR \"population activity\" OR MEG OR EEG OR intracranial)"
+    },
+    {
+      "id": "probe_map",
+      "label": "Probe tracks and brain-wide recording maps",
+      "keywords": ["Neuropixels", "probe track*", "probe trajector*", "probe insertion*", "brain-wide", "recording locations", "histological reconstruction", "Allen CCF", "Common Coordinate Framework"],
+      "query": "(Neuropixels OR \"brain-wide\" OR \"probe tracks\") AND (neurons OR recordings)"
+    },
+    {
+      "id": "lfp_spectrum",
+      "label": "Power spectrum (periodic / aperiodic)",
+      "keywords": ["power spectr*", "power spectral density", "PSD", "aperiodic", "1/f", "spectral slope", "spectral exponent", "FOOOF", "specparam", "oscillatory peak*"],
+      "query": "(\"power spectrum\" OR \"power spectra\" OR aperiodic OR \"1/f\" OR \"spectral parameterization\") AND (\"local field potential\" OR LFP OR EEG OR ECoG OR MEG)"
+    },
+    {
+      "id": "pac",
+      "label": "Phase-amplitude coupling",
+      "keywords": ["phase-amplitude coupling", "phase amplitude coupling", "PAC", "comodulogram*", "modulation index", "cross-frequency coupling", "theta-gamma coupling", "nested oscillation*"],
+      "query": "(\"phase-amplitude coupling\" OR \"phase amplitude coupling\" OR comodulogram OR \"cross-frequency coupling\")"
+    },
+    {
+      "id": "beta_burst",
+      "label": "Beta bursts and subthalamic oscillations",
+      "keywords": ["beta burst*", "beta oscillation*", "beta power", "beta activity", "subthalamic beta", "burst duration*"],
+      "query": "(\"beta bursts\" OR \"beta burst\" OR \"beta oscillations\") AND (subthalamic OR \"deep brain stimulation\" OR Parkinson OR DBS)"
+    },
+    {
+      "id": "dbs_evoked",
+      "label": "DBS-evoked potentials",
+      "keywords": ["evoked resonant neural activity", "ERNA", "DBS-evoked", "stimulation-evoked", "evoked compound action potential*", "ECAP", "cortical evoked potential*", "evoked potentials"],
+      "query": "(\"evoked resonant neural activity\" OR \"DBS-evoked\" OR \"stimulation-evoked\" OR \"evoked potentials\") AND (\"deep brain stimulation\" OR DBS)"
+    },
+    {
+      "id": "closed_loop",
+      "label": "Adaptive / closed-loop stimulation",
+      "keywords": ["adaptive deep brain stimulation", "adaptive DBS", "aDBS", "closed-loop", "closed loop", "responsive neurostimulation", "RNS", "sensing", "chronic recording*"],
+      "query": "(\"adaptive deep brain stimulation\" OR \"closed-loop stimulation\" OR \"closed-loop deep brain stimulation\" OR \"responsive neurostimulation\")"
+    }
+  ],
+  "colormaps": [
+    { "id": "jet", "keywords": ["jet", "rainbow"] },
+    { "id": "parula", "keywords": ["parula"] },
+    { "id": "viridis", "keywords": ["viridis", "magma", "inferno", "plasma", "cividis", "perceptually uniform"] },
+    { "id": "diverging", "keywords": ["red-blue", "blue-red", "red–blue", "blue–red", "blue-to-red", "blue to red", "blue-white-red", "RdBu", "diverging"] },
+    { "id": "hot", "keywords": ["hot colormap", "hot colour", "hot color", "yellow-red", "red-yellow"] },
+    { "id": "grayscale", "keywords": ["grayscale", "greyscale", "gray scale", "grey scale"] }
+  ]
+}
