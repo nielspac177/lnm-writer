@@ -29,6 +29,7 @@ import { phrasebook } from "./tools/phrases.js";
 import { auditManuscript } from "./tools/audit.js";
 import { captionCheck, figurePlan } from "./tools/figures.js";
 import { listCorpusTool, searchCorpusTool } from "./tools/corpus.js";
+import { figlibStatusTool, findFiguresTool } from "./tools/figlib.js";
 
 const formatArg = z
   .enum(["markdown", "json"])
@@ -485,6 +486,63 @@ Don't use when: you need the genre's rules rather than an example — use lnm_ge
     annotations: READ_ONLY,
   },
   guardedAsync(searchCorpusTool),
+);
+
+// ------------------------------------------------------------ figure library ---
+
+server.registerTool(
+  "lnm_figlib_status",
+  {
+    title: "Describe the local figure library",
+    description: `Report whether the user's figure library is built, and how many exemplar figures it
+holds per domain (ephys, neuroimaging), with images, annotations and the most common figure types.
+If none is built, the result says how to build one.`,
+    inputSchema: { response_format: formatArg },
+    annotations: READ_ONLY,
+  },
+  guarded(({ response_format }: { response_format: "markdown" | "json" }) => figlibStatusTool(response_format)),
+);
+
+server.registerTool(
+  "lnm_find_figures",
+  {
+    title: "Find exemplar figures from high-impact papers",
+    description: `Find published figures that convey a message like the one the user wants to show, from
+high-impact journals (Nature, Neuron, Nature Neuroscience, Brain, eLife, PNAS, J Neurosci, ...).
+Use it when designing a figure: describe what the figure must show, not only the plot type.
+
+Each result gives the figure's message, why its design works (a curator's annotation when
+present), figure types, colormap, panel layout, a caption excerpt, journal, year, citation
+count, the DOI, and a local image path when the paper is CC-BY (paywalled exemplars are
+description and DOI only).
+
+Domains: "ephys" (EEG/MEG topographies, ERPs, time-frequency, source maps, connectivity;
+sEEG/ECoG electrode renders, high-gamma maps, seizure onset/spread, CCEPs, HFOs; rasters,
+PSTHs, waveforms, tuning curves, population trajectories, decoding, Neuropixels maps; LFP
+spectra, phase-amplitude coupling; DBS beta bursts, evoked potentials, closed loop) and
+"neuroimaging". Omit domain to search both.
+
+The first hybrid or semantic call in a session loads a local model (a few seconds).`,
+    inputSchema: {
+      message: z
+        .string()
+        .min(3)
+        .max(500)
+        .describe("What the figure must show, in English, e.g. 'high-gamma activity spreads from the seizure onset zone to distant contacts'."),
+      domain: z.enum(["ephys", "neuroimaging"]).optional().describe("Restrict to one library."),
+      figure_types: z
+        .array(z.string())
+        .optional()
+        .describe("Restrict to figure type ids, e.g. [\"raster\", \"psth\"], [\"topoplot\"], [\"electrode_render\"]. lnm_figlib_status lists the ids in use."),
+      min_citations: z.number().int().min(0).optional().describe("Only papers with at least this many citations (OpenAlex)."),
+      with_image_only: z.boolean().optional().describe("Only figures with a stored image (CC-BY)."),
+      k: z.number().int().min(1).max(20).default(6).describe("Number of figures to return."),
+      mode: z.enum(["hybrid", "lexical", "semantic"]).default("hybrid").describe("Ranking method."),
+      response_format: formatArg,
+    },
+    annotations: READ_ONLY,
+  },
+  guardedAsync(findFiguresTool),
 );
 
 // --------------------------------------------------------------- resources ---
