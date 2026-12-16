@@ -1,0 +1,63 @@
+{
+  "_note": "Journal tiers for ranking figure-library results. Tier 1 = flagship general and field journals, tier 2 = high-impact specialty and broad OA journals, anything else = tier 3. Names are matched case-insensitively after dropping a leading 'The' and punctuation. `pmc` is the list searched in PubMed Central ([journal] field accepts these NLM abbreviations).",
+  "tiers": {
+    "1": [
+      "Nature",
+      "Science",
+      "Cell",
+      "Neuron",
+      "Nature Neuroscience",
+      "Nature Human Behaviour",
+      "Nature Medicine",
+      "Nature Methods",
+      "Lancet Neurology",
+      "Nature Reviews Neuroscience"
+    ],
+    "2": [
+      "Brain",
+      "eLife",
+      "Proceedings of the National Academy of Sciences",
+      "Proceedings of the National Academy of Sciences of the United States of America",
+      "PNAS",
+      "Journal of Neuroscience",
+      "Annals of Neurology",
+      "Nature Communications",
+      "Current Biology",
+      "Cell Reports",
+      "PLoS Biology",
+      "PLOS Biology",
+      "Science Advances",
+      "Science Translational Medicine",
+      "JAMA Neurology",
+      "Neurology",
+      "Brain Stimulation",
+      "Epilepsia",
+      "NeuroImage",
+      "Journal of Neurology, Neurosurgery, and Psychiatry"
+    ]
+  },
+  "pmc": [
+    "Nature",
+    "Science",
+    "Cell",
+    "Neuron",
+    "Nat Neurosci",
+    "Nat Hum Behav",
+    "Nat Med",
+    "Nat Methods",
+    "Lancet Neurol",
+    "Brain",
+    "Elife",
+    "Proc Natl Acad Sci U S A",
+    "J Neurosci",
+    "Ann Neurol",
+    "Nat Commun",
+    "Curr Biol",
+    "Cell Rep",
+    "PLoS Biol",
+    "Sci Adv",
+    "Sci Transl Med",
+    "Brain Stimul",
+    "Epilepsia"
+  ]
+}

@@ -21,6 +21,7 @@ The knowledge base was distilled from a close structural reading of fourteen pub
 | Check a caption for the elements the genre requires | `lnm-figures` | `lnm_caption_check` |
 | Render brain figures, and audit a finished figure file | `lnm-figures` | `lnmfig` command |
 | Find exemplar electrophysiology figures from high-impact papers | `lnm-ephys-figures` | `lnm_find_figures`, `lnm_figlib_status` |
+| Find exemplar neuroimaging figures (LNM, DBS mapping, disconnectome, connectomics) by message or by look | `lnm-imaging-figures` | `lnm_find_figures` (`domain: "neuroimaging"`, `mode: "visual"`), `lnm_figlib_status` |
 
 The server holds no model and writes no prose. It serves the structure of the genre; the calling agent does the writing. Pixels are a separate concern: `lnmfig`, the Python package in this repository, does the rendering.
 
@@ -143,7 +144,11 @@ The electrophysiology library covers EEG/MEG (topoplots, ERPs, time-frequency, s
 ```bash
 npm run figlib:harvest -- --domain ephys --per-query 25   # CC-BY figures from PubMed Central, with images
 # add --license open to keep every open-access figure locally; non-CC-BY ones are marked view-only
-npm run figlib:build
+npm run figlib:build                                       # caption index (BM25 + bge) and image index (CLIP)
+
+# neuroimaging: harvest a resolved seed list, keeping every open-access figure and marking which are CC-BY
+npm run figlib:seeds -- --domain neuroimaging --search seeds.jsonl --corpus /path/to/papers
+npm run figlib:harvest -- --domain neuroimaging --pmcids ~/.lnm-writer/figlib/seeds/neuroimaging-pmcids.txt --license open
 ```
 
 The harvester searches PubMed Central for CC-BY articles in the journals of `knowledge/figlib-journals.json`, one query per figure type in `knowledge/figlib-<domain>.json`, adds OpenAlex citation counts, and downloads images from the PMC Open Access S3 bucket. Paywalled landmark figures can be added by hand as description-plus-DOI entries; Claude-written "why it works" annotations go in a separate file. The `lnm-ephys-figures` skill describes both. Everything is stored in `~/.lnm-writer/figlib` (override with `LNM_FIGLIB_DIR`), **never inside this package**: captions and images belong to their authors.
