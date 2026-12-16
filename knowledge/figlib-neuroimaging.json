@@ -1,0 +1,1092 @@
+{
+  "_note": "Neuroimaging figure taxonomy for the figure library (lesion network mapping, DBS network mapping, disconnectome, lesion-symptom mapping, connectomics). `keywords` classify a figure from its caption (case-insensitive, whole words; a trailing * matches any ending). `query` is the PubMed Central search used to harvest papers that likely contain that figure type. Types were drafted from the literature and checked against ~2,150 captions of the user's corpus; add a type here, not in code.",
+  "domain": "neuroimaging",
+  "families": {
+    "lesion": [
+      "lesion_overlap",
+      "lesion_tracing",
+      "network_map",
+      "network_specificity",
+      "lesion_symptom",
+      "disconnectome",
+      "atrophy_network",
+      "lesion_pattern"
+    ],
+    "dbs": [
+      "electrode_localization",
+      "vta",
+      "sweet_spot",
+      "fiber_filtering",
+      "connectivity_rmap",
+      "stimulation_parameters",
+      "tms_target",
+      "surgical_device"
+    ],
+    "connectome": [
+      "seed_fc_map",
+      "tractography",
+      "connectivity_matrix",
+      "connectogram",
+      "canonical_networks",
+      "spatial_correlation",
+      "convergence",
+      "atlas_roi",
+      "activation_map",
+      "data_driven_decomposition",
+      "ephys_anatomy",
+      "pet_molecular",
+      "microstructure",
+      "computational_model"
+    ],
+    "display": [
+      "glass_brain",
+      "surface_render",
+      "slice_montage",
+      "flatmap",
+      "scene_3d",
+      "clinical_case_imaging"
+    ],
+    "stats": [
+      "prediction_scatter",
+      "cross_validation",
+      "forest_plot",
+      "group_comparison",
+      "roc_curve",
+      "null_distribution",
+      "longitudinal",
+      "dose_response",
+      "clinical_scores",
+      "segmentation_quality"
+    ],
+    "study": [
+      "flow_diagram",
+      "pipeline_schematic",
+      "study_design",
+      "conceptual_model"
+    ]
+  },
+  "types": [
+    {
+      "id": "lesion_overlap",
+      "label": "Lesion overlap / frequency map",
+      "keywords": [
+        "lesion overlap*",
+        "overlap of lesion*",
+        "overlap map*",
+        "lesion frequency",
+        "lesion distribution",
+        "lesion density",
+        "lesion locations",
+        "overlay of lesion*",
+        "lesion overlay*",
+        "lesion incidence",
+        "lesion coverage",
+        "overlap areas",
+        "stroke location*",
+        "infarct location*"
+      ],
+      "query": "(\"lesion overlap\" OR \"lesion locations\" OR \"lesion distribution\") AND (stroke OR lesion) AND brain"
+    },
+    {
+      "id": "lesion_tracing",
+      "label": "Individual lesions / lesion masks",
+      "keywords": [
+        "lesion mask*",
+        "lesion tracing*",
+        "traced lesion*",
+        "manually traced",
+        "lesion segmentation",
+        "example lesion*",
+        "representative lesion*",
+        "individual lesion*",
+        "case report*",
+        "each lesion"
+      ],
+      "query": "(\"lesion masks\" OR \"lesion segmentation\" OR \"manually traced\") AND brain lesion"
+    },
+    {
+      "id": "network_map",
+      "label": "Lesion network map (lesion-seeded connectivity)",
+      "keywords": [
+        "lesion network mapping",
+        "lesion network map*",
+        "lesion network*",
+        "network mapping",
+        "lesion connectivity",
+        "lesion-derived network*",
+        "connected to lesion*",
+        "connected to the lesion*",
+        "common network",
+        "network localization",
+        "connectome-based localization",
+        "symptom network*"
+      ],
+      "query": "(\"lesion network mapping\" OR \"lesion network\") AND connectome"
+    },
+    {
+      "id": "network_specificity",
+      "label": "Network specificity vs control lesions / symptoms",
+      "keywords": [
+        "specificity",
+        "specific to",
+        "control lesion*",
+        "control symptom*",
+        "compared with control*",
+        "other symptoms",
+        "sensitivity and specificity",
+        "positive predictive",
+        "negative predictive",
+        "sensitive and specific"
+      ],
+      "query": "\"lesion network mapping\" AND specificity AND \"control lesions\""
+    },
+    {
+      "id": "lesion_symptom",
+      "label": "Lesion-symptom mapping (VLSM / voxel-wise)",
+      "keywords": [
+        "lesion-symptom mapping",
+        "lesion symptom mapping",
+        "voxel-based lesion*",
+        "VLSM",
+        "SVR-LSM",
+        "LSM",
+        "multivariate lesion*",
+        "lesion-behaviour mapping",
+        "lesion-behavior mapping",
+        "voxel-wise",
+        "voxelwise",
+        "lesion load",
+        "lesion cluster*",
+        "lesion correlate*",
+        "damage to",
+        "lesion-deficit",
+        "lesion predictors"
+      ],
+      "query": "(\"lesion-symptom mapping\" OR VLSM OR \"voxel-based lesion-symptom mapping\")"
+    },
+    {
+      "id": "disconnectome",
+      "label": "Disconnectome / structural disconnection",
+      "keywords": [
+        "disconnectome*",
+        "disconnection map*",
+        "structural disconnection",
+        "disconnection",
+        "tract disconnection",
+        "BCBtoolkit",
+        "lesion quantification toolkit",
+        "disconnected tract*",
+        "tract-wise"
+      ],
+      "query": "(disconnectome OR \"structural disconnection\" OR \"disconnection maps\") AND lesion"
+    },
+    {
+      "id": "atrophy_network",
+      "label": "Atrophy / coordinate network mapping",
+      "keywords": [
+        "atrophy network*",
+        "atrophy network mapping",
+        "coordinate network mapping",
+        "atrophy coordinates",
+        "coordinate-based network*",
+        "atrophy map*",
+        "cortical thinning"
+      ],
+      "query": "(\"atrophy network mapping\" OR \"coordinate network mapping\")"
+    },
+    {
+      "id": "electrode_localization",
+      "label": "Electrode / lead localization",
+      "keywords": [
+        "electrode localization",
+        "electrode localisation",
+        "lead localization",
+        "lead localisation",
+        "electrode placement",
+        "electrode location*",
+        "lead location*",
+        "electrode reconstruction*",
+        "lead reconstruction*",
+        "reconstructed electrode*",
+        "reconstructed lead*",
+        "DBS lead*",
+        "DBS electrode*",
+        "electrode contacts",
+        "active contact*",
+        "Lead-DBS",
+        "postoperative CT",
+        "electrode trajector*"
+      ],
+      "query": "(\"Lead-DBS\" OR \"electrode localization\" OR \"lead reconstruction\") AND \"deep brain stimulation\""
+    },
+    {
+      "id": "vta",
+      "label": "Volume of tissue activated (VTA / E-field)",
+      "keywords": [
+        "volume of tissue activated",
+        "volumes of tissue activated",
+        "tissue activated",
+        "activated tissue",
+        "VTA",
+        "VTAs",
+        "VAT",
+        "VATs",
+        "electric field*",
+        "E-field*",
+        "stimulation volume*",
+        "field model*"
+      ],
+      "query": "(\"volume of tissue activated\" OR \"electric field\") AND \"deep brain stimulation\""
+    },
+    {
+      "id": "sweet_spot",
+      "label": "Sweet spot / probabilistic stimulation map",
+      "keywords": [
+        "sweet spot*",
+        "sweetspot*",
+        "probabilistic stimulation map*",
+        "probabilistic map*",
+        "probability map*",
+        "stimulation map*",
+        "optimal stimulation site*",
+        "stimulation site*",
+        "hot spot*",
+        "N-map",
+        "improvement map*",
+        "probability of eliciting",
+        "stimulation mapping",
+        "cortical stimulation",
+        "effective contacts",
+        "ineffective contacts"
+      ],
+      "query": "(\"sweet spot\" OR \"probabilistic stimulation map\" OR \"stimulation sites\") AND \"deep brain stimulation\""
+    },
+    {
+      "id": "fiber_filtering",
+      "label": "Fiber filtering / discriminative tracts",
+      "keywords": [
+        "fiber filtering",
+        "fibre filtering",
+        "discriminative fiber*",
+        "discriminative fibre*",
+        "discriminative tract*",
+        "fiber bundle*",
+        "fibre bundle*",
+        "fiber tract*",
+        "fibre tract*",
+        "fibers associated",
+        "fibres associated",
+        "tracts associated",
+        "fiber activation",
+        "streamlines",
+        "passing through",
+        "hyperdirect pathway"
+      ],
+      "query": "(\"fiber filtering\" OR \"discriminative fibers\" OR \"fiber tracts\") AND \"deep brain stimulation\" AND connectivity"
+    },
+    {
+      "id": "connectivity_rmap",
+      "label": "Connectivity R-map / optimal connectivity profile",
+      "keywords": [
+        "R-map*",
+        "Rmap*",
+        "R map*",
+        "optimal connectivity",
+        "connectivity profile*",
+        "connectivity fingerprint*",
+        "connectivity predicts",
+        "connectivity correlate*",
+        "correlated with improvement",
+        "connectivity associated with",
+        "network target*",
+        "coordinates location",
+        "coordinate*"
+      ],
+      "query": "(\"R-map\" OR \"optimal connectivity\" OR \"connectivity profile\") AND (\"deep brain stimulation\" OR TMS)"
+    },
+    {
+      "id": "stimulation_parameters",
+      "label": "Stimulation settings / programming",
+      "keywords": [
+        "stimulation parameter*",
+        "stimulation setting*",
+        "stimulation amplitude*",
+        "amplitude",
+        "pulse width",
+        "programming",
+        "contact configuration*",
+        "monopolar review",
+        "side effect*",
+        "therapeutic window",
+        "stimulation-induced"
+      ],
+      "query": "\"deep brain stimulation\" AND (\"stimulation parameters\" OR programming) AND imaging"
+    },
+    {
+      "id": "tms_target",
+      "label": "TMS / non-DBS neuromodulation target",
+      "keywords": [
+        "TMS",
+        "rTMS",
+        "transcranial magnetic stimulation",
+        "TMS target*",
+        "TMS site*",
+        "stimulation target*",
+        "neuromodulation target*",
+        "focused ultrasound",
+        "MRgFUS",
+        "tDCS"
+      ],
+      "query": "(TMS OR \"transcranial magnetic stimulation\") AND target AND connectivity"
+    },
+    {
+      "id": "seed_fc_map",
+      "label": "Seed-based functional connectivity map",
+      "keywords": [
+        "functional connectivity",
+        "resting-state",
+        "resting state",
+        "seed-based",
+        "seed region*",
+        "seed-to-voxel",
+        "BOLD",
+        "fMRI",
+        "functionally connected",
+        "connectivity map*",
+        "normative connectome",
+        "GSP"
+      ],
+      "query": "(\"normative connectome\" OR \"seed-based functional connectivity\") AND lesion"
+    },
+    {
+      "id": "tractography",
+      "label": "Tractography / structural connectivity",
+      "keywords": [
+        "tractography",
+        "white matter tract*",
+        "white matter",
+        "structural connectivity",
+        "diffusion",
+        "DTI",
+        "dMRI",
+        "fasciculus",
+        "arcuate",
+        "corticospinal",
+        "dentato-rubro-thalamic",
+        "DRTT",
+        "internal capsule",
+        "fiber tracking",
+        "fibre tracking"
+      ],
+      "query": "tractography AND (lesion OR \"deep brain stimulation\") AND connectivity"
+    },
+    {
+      "id": "connectivity_matrix",
+      "label": "Connectivity matrix",
+      "keywords": [
+        "connectivity matri*",
+        "correlation matri*",
+        "adjacency matri*",
+        "connectome matri*",
+        "matrix",
+        "matrices"
+      ],
+      "query": "\"connectivity matrix\" AND brain network AND lesion"
+    },
+    {
+      "id": "connectogram",
+      "label": "Connectogram / graph / network diagram",
+      "keywords": [
+        "connectogram*",
+        "circos",
+        "chord diagram*",
+        "graph theory",
+        "graph-theoretical",
+        "nodes and edges",
+        "hub*",
+        "network diagram*",
+        "brain graph*",
+        "modularity",
+        "rich club",
+        "rich-club",
+        "global efficiency",
+        "efficiency",
+        "clustering coefficient",
+        "network measures",
+        "small-world*",
+        "betweenness",
+        "centrality",
+        "network backbone",
+        "network construction"
+      ],
+      "query": "(connectogram OR \"graph theory\") AND brain AND lesion"
+    },
+    {
+      "id": "canonical_networks",
+      "label": "Overlap with canonical networks / atlas parcels",
+      "keywords": [
+        "Yeo",
+        "canonical network*",
+        "intrinsic network*",
+        "resting-state network*",
+        "default mode network",
+        "default mode",
+        "salience network",
+        "frontoparietal",
+        "dorsal attention",
+        "ventral attention",
+        "somatomotor",
+        "large-scale network*"
+      ],
+      "query": "(\"default mode network\" OR \"Yeo\" OR \"canonical networks\") AND lesion network"
+    },
+    {
+      "id": "spatial_correlation",
+      "label": "Spatial correlation between maps (receptor, gene, map-to-map)",
+      "keywords": [
+        "spatial correlation*",
+        "spatial similarity",
+        "spatially correlated",
+        "spin test",
+        "spin permutation",
+        "receptor densit*",
+        "neurotransmitter",
+        "PET map*",
+        "gene expression",
+        "Allen Human Brain Atlas",
+        "transcriptomic",
+        "Neurosynth",
+        "neuromaps",
+        "map similarity"
+      ],
+      "query": "(\"spatial correlation\" OR \"receptor density\" OR \"gene expression\") AND lesion network"
+    },
+    {
+      "id": "convergence",
+      "label": "Convergence across modalities / datasets",
+      "keywords": [
+        "convergen*",
+        "conjunction",
+        "overlap between",
+        "agreement",
+        "both datasets",
+        "independent dataset*",
+        "replicat*",
+        "cross-modal",
+        "lesions and DBS",
+        "lesions and brain stimulation",
+        "common circuit",
+        "shared network",
+        "intersection"
+      ],
+      "query": "(convergent OR conjunction OR replication) AND (lesions AND (\"deep brain stimulation\" OR TMS)) AND network"
+    },
+    {
+      "id": "atlas_roi",
+      "label": "Atlas / ROI / target anatomy",
+      "keywords": [
+        "atlas*",
+        "region of interest",
+        "regions of interest",
+        "ROI",
+        "ROIs",
+        "parcellation",
+        "subthalamic nucleus",
+        "STN",
+        "globus pallidus",
+        "GPi",
+        "thalamic nuclei",
+        "VIM",
+        "ventral intermediate",
+        "anterior nucleus",
+        "red nucleus",
+        "substantia nigra",
+        "nucleus accumbens",
+        "DISTAL",
+        "MNI coordinates"
+      ],
+      "query": "(atlas OR parcellation) AND (\"deep brain stimulation\" OR lesion) AND MNI"
+    },
+    {
+      "id": "glass_brain",
+      "label": "Glass brain / maximum-intensity projection",
+      "keywords": [
+        "glass brain*",
+        "glass-brain",
+        "maximum intensity projection*",
+        "MIP",
+        "transparent brain"
+      ],
+      "query": "\"glass brain\" AND (lesion OR connectivity)"
+    },
+    {
+      "id": "surface_render",
+      "label": "Cortical surface render",
+      "keywords": [
+        "cortical surface*",
+        "surface render*",
+        "rendered on",
+        "projected onto the surface",
+        "surface projection*",
+        "inflated",
+        "fsaverage",
+        "pial",
+        "lateral and medial",
+        "BrainNet Viewer",
+        "Surf Ice",
+        "Connectome Workbench"
+      ],
+      "query": "(\"cortical surface\" OR inflated OR \"surface rendering\") AND (lesion OR connectivity) AND network"
+    },
+    {
+      "id": "slice_montage",
+      "label": "Slice montage (axial / coronal / sagittal)",
+      "keywords": [
+        "axial",
+        "coronal",
+        "sagittal",
+        "slice*",
+        "MNI template",
+        "MNI152",
+        "overlaid on",
+        "superimposed on",
+        "T1-weighted",
+        "MRIcroGL",
+        "MRIcron"
+      ],
+      "query": "(axial OR coronal) AND slices AND lesion AND MNI"
+    },
+    {
+      "id": "flatmap",
+      "label": "Cerebellar / cortical flatmap",
+      "keywords": [
+        "flatmap*",
+        "flat map*",
+        "flattened",
+        "SUIT",
+        "flat representation"
+      ],
+      "query": "(flatmap OR SUIT) AND cerebellum AND connectivity"
+    },
+    {
+      "id": "scene_3d",
+      "label": "3D anatomical scene (nuclei, leads, tracts)",
+      "keywords": [
+        "3D",
+        "three-dimensional",
+        "3-D",
+        "3D reconstruction*",
+        "3D render*",
+        "rendering",
+        "scene",
+        "oblique view",
+        "posterior view",
+        "anterior view",
+        "isosurface"
+      ],
+      "query": "(\"3D reconstruction\" OR \"three-dimensional\") AND \"deep brain stimulation\" AND (nuclei OR tracts)"
+    },
+    {
+      "id": "prediction_scatter",
+      "label": "Predicted vs observed / correlation scatter",
+      "keywords": [
+        "predicted",
+        "prediction*",
+        "predicts",
+        "observed",
+        "scatter*",
+        "correlation between",
+        "correlated with",
+        "Pearson",
+        "Spearman",
+        "linear regression",
+        "regression line",
+        "explained variance"
+      ],
+      "query": "(predicted OR prediction) AND (\"deep brain stimulation\" OR lesion) AND connectivity AND outcome"
+    },
+    {
+      "id": "cross_validation",
+      "label": "Cross-validation / out-of-sample test",
+      "keywords": [
+        "cross-validation",
+        "cross validation",
+        "cross-validated",
+        "leave-one-out",
+        "LOOCV",
+        "k-fold",
+        "out-of-sample",
+        "independent cohort*",
+        "validation cohort*",
+        "test cohort*",
+        "training cohort*",
+        "held-out",
+        "external validation",
+        "machine learning"
+      ],
+      "query": "(\"leave-one-out\" OR \"cross-validation\" OR \"independent cohort\") AND connectivity AND (\"deep brain stimulation\" OR lesion)"
+    },
+    {
+      "id": "forest_plot",
+      "label": "Forest plot / effect sizes with CI",
+      "keywords": [
+        "forest plot*",
+        "odds ratio*",
+        "hazard ratio*",
+        "effect size*",
+        "confidence interval*",
+        "meta-analys*",
+        "pooled"
+      ],
+      "query": "\"forest plot\" AND (lesion OR \"deep brain stimulation\") AND brain"
+    },
+    {
+      "id": "group_comparison",
+      "label": "Group comparison (box / violin / bar)",
+      "keywords": [
+        "box plot*",
+        "boxplot*",
+        "violin*",
+        "bar graph*",
+        "bar plot*",
+        "bars represent",
+        "error bars",
+        "interquartile range",
+        "standard error",
+        "significant difference*",
+        "healthy controls",
+        "group difference*"
+      ],
+      "query": "(\"box plots\" OR violin) AND (lesion OR \"deep brain stimulation\") AND connectivity"
+    },
+    {
+      "id": "roc_curve",
+      "label": "ROC / classification performance",
+      "keywords": [
+        "ROC",
+        "receiver operating characteristic",
+        "AUC",
+        "area under the curve",
+        "classification accuracy",
+        "classifier",
+        "precision-recall"
+      ],
+      "query": "(ROC OR \"area under the curve\") AND (lesion OR \"deep brain stimulation\") AND connectivity"
+    },
+    {
+      "id": "null_distribution",
+      "label": "Permutation / null distribution",
+      "keywords": [
+        "permutation*",
+        "null distribution*",
+        "null model*",
+        "permuted",
+        "random lesion*",
+        "surrogate*",
+        "bootstrap*",
+        "FWE",
+        "family-wise",
+        "FDR",
+        "Bonferroni",
+        "multiple comparisons"
+      ],
+      "query": "(permutation OR \"null distribution\") AND (\"lesion network\" OR \"deep brain stimulation\") AND connectivity"
+    },
+    {
+      "id": "longitudinal",
+      "label": "Time course / longitudinal outcome",
+      "keywords": [
+        "over time",
+        "time course",
+        "follow-up",
+        "follow up",
+        "longitudinal",
+        "months after",
+        "years after",
+        "before and after",
+        "baseline",
+        "after surgery",
+        "recovery"
+      ],
+      "query": "longitudinal AND (lesion OR \"deep brain stimulation\") AND outcome AND connectivity"
+    },
+    {
+      "id": "dose_response",
+      "label": "Dose-response / graded relationship",
+      "keywords": [
+        "dose-response",
+        "dose response",
+        "dose-dependent",
+        "graded",
+        "number of lesions",
+        "lesion volume",
+        "lesion size",
+        "degree of"
+      ],
+      "query": "(\"dose-response\" OR graded) AND lesion AND network"
+    },
+    {
+      "id": "clinical_scores",
+      "label": "Clinical scores / outcome distribution",
+      "keywords": [
+        "UPDRS",
+        "clinical outcome*",
+        "clinical improvement",
+        "symptom severity",
+        "NIHSS",
+        "Y-BOCS",
+        "HAM-D",
+        "MADRS",
+        "tremor rating",
+        "total score"
+      ],
+      "query": "(UPDRS OR \"clinical improvement\") AND \"deep brain stimulation\" AND imaging"
+    },
+    {
+      "id": "flow_diagram",
+      "label": "Flow diagram (patients / search)",
+      "keywords": [
+        "flow diagram*",
+        "flowchart*",
+        "flow chart*",
+        "PRISMA",
+        "CONSORT",
+        "inclusion and exclusion",
+        "screened",
+        "study selection",
+        "patient selection"
+      ],
+      "query": "(\"flow diagram\" OR PRISMA) AND lesion network mapping"
+    },
+    {
+      "id": "pipeline_schematic",
+      "label": "Methods pipeline / analysis schematic",
+      "keywords": [
+        "schematic*",
+        "pipeline*",
+        "workflow*",
+        "overview",
+        "analysis steps",
+        "methods overview",
+        "illustration",
+        "step 1",
+        "first step",
+        "procedure",
+        "framework"
+      ],
+      "query": "(schematic OR pipeline OR workflow) AND \"lesion network mapping\""
+    },
+    {
+      "id": "study_design",
+      "label": "Study design / cohort / timeline",
+      "keywords": [
+        "study design",
+        "experimental design",
+        "experimental paradigm",
+        "paradigm",
+        "task design",
+        "timeline",
+        "study population",
+        "patient characteristics",
+        "demographics",
+        "task",
+        "stimuli",
+        "trial*",
+        "protocol",
+        "experimental setup",
+        "participant visits"
+      ],
+      "query": "(\"study design\" OR cohorts) AND \"lesion network mapping\""
+    },
+    {
+      "id": "conceptual_model",
+      "label": "Conceptual / circuit model",
+      "keywords": [
+        "conceptual model",
+        "proposed model",
+        "circuit model",
+        "hypothesized",
+        "hypothesised",
+        "proposed mechanism",
+        "cartoon",
+        "summary of findings",
+        "summary figure",
+        "summary of the present study",
+        "visual summary",
+        "model",
+        "pathophysiolog*",
+        "pathogenesis",
+        "mechanism*"
+      ],
+      "query": "(\"circuit model\" OR \"conceptual model\") AND (lesion OR \"deep brain stimulation\") AND network"
+    },
+    {
+      "id": "activation_map",
+      "label": "Task activation / statistical parametric map",
+      "keywords": [
+        "activation*",
+        "task fMRI",
+        "task-based",
+        "contrast*",
+        "t-map*",
+        "t map*",
+        "F-statistic",
+        "statistical map*",
+        "statistical parametric",
+        "SPM",
+        "BOLD response*",
+        "fNIRS",
+        "HbO",
+        "cluster-level",
+        "peak voxel*"
+      ],
+      "query": "(\"task fMRI\" OR activation) AND (lesion OR stimulation) AND \"statistical map\""
+    },
+    {
+      "id": "clinical_case_imaging",
+      "label": "Clinical case imaging (example MRI/CT)",
+      "keywords": [
+        "example of the",
+        "cranial MRI",
+        "FLAIR",
+        "DWI",
+        "diffusion-weighted imaging",
+        "T2-weighted",
+        "SWI",
+        "susceptibility-weighted",
+        "7 T",
+        "ultra-high-field",
+        "CT scan",
+        "computed tomography",
+        "case",
+        "patient with",
+        "year-old"
+      ],
+      "query": "(\"case report\" OR FLAIR OR DWI) AND lesion AND symptom AND MRI"
+    },
+    {
+      "id": "surgical_device",
+      "label": "Surgical trajectory / device / hardware",
+      "keywords": [
+        "trajector*",
+        "surgical",
+        "surgery",
+        "implant*",
+        "device*",
+        "hardware",
+        "stereotactic",
+        "frame",
+        "LITT",
+        "laser",
+        "burr hole",
+        "IPG",
+        "sensing device",
+        "Percept",
+        "targeting error",
+        "placement error"
+      ],
+      "query": "stereotactic AND trajectory AND (\"deep brain stimulation\" OR LITT) AND imaging"
+    },
+    {
+      "id": "data_driven_decomposition",
+      "label": "Data-driven decomposition (PCA/ICA/NMF, gradients, covariance)",
+      "keywords": [
+        "PCA",
+        "principal component*",
+        "ICA",
+        "independent component*",
+        "NMF",
+        "non-negative matrix",
+        "t-SNE",
+        "UMAP",
+        "embedding*",
+        "gradient*",
+        "co-varying",
+        "covariance network*",
+        "structural covariance",
+        "latent",
+        "factor analysis",
+        "clustering analysis",
+        "clusters of"
+      ],
+      "query": "(\"principal component\" OR \"independent component\" OR gradient) AND lesion AND network"
+    },
+    {
+      "id": "segmentation_quality",
+      "label": "Segmentation / registration quality",
+      "keywords": [
+        "Dice",
+        "DSC",
+        "segmentation accuracy",
+        "registration",
+        "normalization quality",
+        "brain mask*",
+        "brain extraction",
+        "manual correction",
+        "automated segmentation",
+        "inter-rater",
+        "overlap coefficient",
+        "ground truth"
+      ],
+      "query": "(Dice OR \"segmentation accuracy\") AND lesion AND MRI"
+    },
+    {
+      "id": "ephys_anatomy",
+      "label": "Electrophysiology tied to anatomy (LFP/sEEG/EEG on brain; see ephys domain)",
+      "keywords": [
+        "LFP",
+        "local field potential*",
+        "beta power",
+        "beta band",
+        "power spectr*",
+        "spectral",
+        "spectrogram*",
+        "sEEG",
+        "SEEG",
+        "stereo-EEG",
+        "EEG",
+        "MEG",
+        "oscillat*",
+        "high-frequency",
+        "evoked potential*",
+        "neuronal activity",
+        "spike*"
+      ],
+      "query": "(\"local field potential\" OR sEEG) AND localization AND \"deep brain stimulation\" AND imaging"
+    },
+    {
+      "id": "pet_molecular",
+      "label": "PET / molecular imaging map",
+      "keywords": [
+        "PET",
+        "positron emission tomography",
+        "FDG",
+        "fluorodeoxyglucose",
+        "SPECT",
+        "DaTscan",
+        "tau",
+        "amyloid",
+        "metabolism",
+        "hypometabolism",
+        "glucose metabolism",
+        "radiotracer"
+      ],
+      "query": "(PET OR FDG) AND (\"deep brain stimulation\" OR lesion) AND network"
+    },
+    {
+      "id": "microstructure",
+      "label": "White-matter microstructure metrics (FA, MD, tract profiles)",
+      "keywords": [
+        "fractional anisotropy",
+        "FA",
+        "mean diffusivity",
+        "MD",
+        "HMOA",
+        "anisotropy",
+        "tract profile*",
+        "microstructur*",
+        "myelin",
+        "lateralization index",
+        "laterality"
+      ],
+      "query": "(\"fractional anisotropy\" OR microstructure) AND lesion AND tract"
+    },
+    {
+      "id": "computational_model",
+      "label": "Computational / whole-brain model",
+      "keywords": [
+        "whole-brain model*",
+        "computational model*",
+        "neural mass",
+        "biophysical model*",
+        "simulation*",
+        "simulated",
+        "Kuramoto",
+        "coupling",
+        "dynamical model*",
+        "in silico",
+        "patient-specific model*",
+        "virtual brain"
+      ],
+      "query": "(\"whole-brain model\" OR \"computational model\") AND (lesion OR \"deep brain stimulation\")"
+    },
+    {
+      "id": "lesion_pattern",
+      "label": "Lesion pattern / volume / load",
+      "keywords": [
+        "lesion pattern*",
+        "infarct volume*",
+        "infarct size",
+        "lesion load",
+        "white matter hyperintensit*",
+        "WMH",
+        "lesion burden",
+        "stroke volume",
+        "lesion feature*"
+      ],
+      "query": "(\"lesion pattern\" OR \"infarct volume\" OR \"lesion load\") AND outcome AND MRI"
+    }
+  ],
+  "colormaps": [
+    {
+      "id": "hot",
+      "keywords": [
+        "hot",
+        "red-yellow",
+        "red to yellow",
+        "yellow-red",
+        "heat map",
+        "heatmap",
+        "warm colo*"
+      ]
+    },
+    {
+      "id": "red_blue",
+      "keywords": [
+        "red-blue",
+        "blue-red",
+        "red and blue",
+        "red/blue",
+        "warm and cool",
+        "positive and negative",
+        "positively and negatively",
+        "anticorrelat*",
+        "diverging"
+      ]
+    },
+    {
+      "id": "viridis",
+      "keywords": [
+        "viridis",
+        "plasma",
+        "inferno",
+        "magma",
+        "cividis"
+      ]
+    },
+    {
+      "id": "jet",
+      "keywords": [
+        "jet",
+        "rainbow"
+      ]
+    },
+    {
+      "id": "grayscale",
+      "keywords": [
+        "grayscale",
+        "greyscale",
+        "gray scale",
+        "grey scale"
+      ]
+    },
+    {
+      "id": "winter_autumn",
+      "keywords": [
+        "winter",
+        "autumn",
+        "blue-green"
+      ]
+    }
+  ]
+}
