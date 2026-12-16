@@ -142,6 +142,7 @@ The electrophysiology library covers EEG/MEG (topoplots, ERPs, time-frequency, s
 
 ```bash
 npm run figlib:harvest -- --domain ephys --per-query 25   # CC-BY figures from PubMed Central, with images
+# add --license open to keep every open-access figure locally; non-CC-BY ones are marked view-only
 npm run figlib:build
 ```
 

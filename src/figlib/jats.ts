@@ -15,6 +15,8 @@ export interface JatsFigure {
   caption: string; // caption body without the title, as plain text
   panels: Panel[];
   graphic?: string; // xlink:href of the first <graphic>
+  /** The figure's own <permissions>, when it has them (e.g. a panel reprinted from another publisher). */
+  permissions?: { license: string; ccby: boolean };
 }
 
 export interface JatsArticle {
@@ -87,11 +89,12 @@ function parseFigure(attrs: string, inner: string): JatsFigure {
     caption: toText(body),
     panels: splitPanels(body),
     graphic: first(inner, /<graphic\b[^>]*\bxlink:href="([^"]+)"/),
+    ...(/<permissions\b/.test(inner) ? { permissions: parseLicense(first(inner, /(<permissions\b[\s\S]*?<\/permissions>)/) ?? "") } : {}),
   };
 }
 
 function parseLicense(xml: string): { license: string; ccby: boolean } {
-  const block = first(xml, /(<license\b[\s\S]*?<\/license>)/);
+  const block = first(xml, /(<license[\s>][\s\S]*?<\/license>)/);
   if (!block) return { license: "unknown", ccby: false };
   const url =
     first(block, /<ali:license_ref\b[^>]*>([\s\S]*?)<\/ali:license_ref>/)?.trim() ??
@@ -115,7 +118,8 @@ export function parseArticle(xml: string): JatsArticle {
     journal: toText(first(xml, /<journal-title>([\s\S]*?)<\/journal-title>/) ?? ""),
     title: toText(first(xml, /<article-title\b[^>]*>([\s\S]*?)<\/article-title>/) ?? ""),
     year: year ? Number(year) : undefined,
-    ...parseLicense(xml),
+    // The article's license lives in <article-meta>; a figure's own <permissions> must not stand in for it.
+    ...parseLicense(first(xml, /<article-meta\b[^>]*>([\s\S]*?)<\/article-meta>/) ?? ""),
     figures,
   };
 }

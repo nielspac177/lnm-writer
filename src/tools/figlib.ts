@@ -65,9 +65,12 @@ export async function findFiguresTool(args: {
       `Type: ${h.figure_types.map((t) => typeLabel(h, t)).join(", ") || "—"}${h.colormap ? ` · colormap: ${h.colormap}` : ""}${h.panels.length ? ` · ${h.panels.length} panels (${h.panels.map((p) => p.label).join("")})` : ""}`,
       h.why_it_works ? `**Why it works**${who}: ${h.why_it_works}` : "",
       h.caption ? `> ${excerpt(h.caption)}` : "",
+      h.panel_layout ? `Layout: ${h.panel_layout}` : "",
       h.image_path
-        ? `Image: \`${h.image_path}\` (${h.license}; reuse requires attribution)`
-        : `No stored image${h.source === "curated" ? " (paywalled: open the DOI)" : " (not CC-BY or not available)"}.`,
+        ? h.reusable === false
+          ? `Image: \`${h.image_path}\` (open access, not CC-BY: view only, do not reuse; ${h.license})`
+          : `Image: \`${h.image_path}\` (reusable (CC-BY); reuse requires attribution; ${h.license})`
+        : `No stored image${h.source === "curated" ? " (paywalled: open the DOI)" : " (not available)"}.`,
     ];
     return lines.filter(Boolean).join("\n");
   });
@@ -76,7 +79,7 @@ export async function findFiguresTool(args: {
     `## Exemplar figures for: ${args.message}`,
     `${hits.length} figure(s), ranked by relevance with a small boost for journal tier and citations; at most two per paper. ` +
       "Borrow the design, not the figure: redraw with your own data and cite the source when the design is distinctive. " +
-      "Captions are the authors' words (CC-BY); 'why it works' is a curator's reading, not the authors'.",
+      "Captions are the authors' words; 'why it works' is a curator's reading, not the authors'.",
     ...blocks,
   ].join("\n\n");
   return render(args.response_format, md, structured, "Lower k or add filters.");

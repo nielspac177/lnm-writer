@@ -103,7 +103,7 @@ test("parseArticle: bold letters cited mid-sentence are not new panels", () => {
 
 // ---------------------------------------------------------------- search ---
 
-const { mkdtempSync, writeFileSync } = await import("node:fs");
+const { mkdtempSync, mkdirSync, writeFileSync } = await import("node:fs");
 const { tmpdir } = await import("node:os");
 const { join } = await import("node:path");
 const { searchFigures } = await import("../dist/figlib/search.js");
@@ -154,4 +154,82 @@ test("rerank: the prior reorders near-ties but cannot jump a figure 5 places", a
   const order = rerank(ranked, records).map((r) => records[r.index].id);
   assert.equal(order[0], "best");
   assert.ok(order.indexOf("flagship") >= 2, order.join(","));
+});
+
+test("mergeLibrary: annotations from .json, annotations/*.jsonl and root annotations.jsonl", async () => {
+  const { mergeLibrary } = await import("../dist/figlib/merge.js");
+  const dir = mkdtempSync(join(tmpdir(), "figlib-merge-"));
+  mkdirSync(join(dir, "records"));
+  mkdirSync(join(dir, "annotations"));
+  mkdirSync(join(dir, "curated"));
+  const rec = (id) => ({ id, domain: "ephys", figure_types: ["erp"], message: `caption ${id}`, caption: "", panels: [], doi: `10.1/${id}`, journal: "eLife", citations: 0, license: "x", source: "pmc-oa" });
+  writeFileSync(join(dir, "records", "ephys.jsonl"), ["A", "B", "C", "D"].map((id) => JSON.stringify(rec(id))).join("\n") + "\n");
+  writeFileSync(join(dir, "annotations", "ephys.json"), JSON.stringify({ A: { message: "from json" } }));
+  writeFileSync(join(dir, "annotations", "more.jsonl"), JSON.stringify({ id: "B", message: "from dir jsonl", panel_layout: "2x2" }) + "\n");
+  writeFileSync(join(dir, "annotations.jsonl"), JSON.stringify({ id: "C", why_it_works: "root", annotated_by: "user" }) + "\n\n" + JSON.stringify({ id: "ZZ", message: "unknown" }) + "\n");
+  writeFileSync(join(dir, "curated", "x.json"), JSON.stringify([{ id: "cur", domain: "ephys", doi: "10.1/cur", message: "curated" }, { id: "bad" }]));
+  const { records, annotated, curated } = mergeLibrary(dir);
+  const by = Object.fromEntries(records.map((r) => [r.id, r]));
+  assert.equal(by.A.message, "from json");
+  assert.equal(by.B.message, "from dir jsonl");
+  assert.equal(by.B.panel_layout, "2x2");
+  assert.equal(by.B.annotated_by, "claude");
+  assert.equal(by.C.why_it_works, "root");
+  assert.equal(by.C.annotated_by, "user");
+  assert.equal(by.D.annotated_by, undefined);
+  assert.equal(by.cur.source, "curated");
+  assert.equal(annotated, 3);
+  assert.equal(curated, 1);
+  assert.equal(records.length, 5);
+});
+
+// ------------------------------------------------- harvest record logic ---
+
+const { pickImage, toRecords, mergeRecords } = await import("../dist/figlib/records.js");
+
+const ccbyMeta = `<permissions><license><ali:license_ref content-type="ccbylicense">https://creativecommons.org/licenses/by/4.0/</ali:license_ref></license></permissions>`;
+const ncMeta = `<permissions><license xlink:href="https://creativecommons.org/licenses/by-nc/4.0/"><license-p>NC</license-p></license></permissions>`;
+const article = (meta, figs) => `<article><front><journal-meta><journal-title>eLife</journal-title></journal-meta><article-meta><article-id pub-id-type="pmcid">PMC42</article-id><article-id pub-id-type="doi">10.1/x</article-id>${meta}</article-meta></front><body>${figs}</body></article>`;
+const fig = (id, extra = "") => `<fig id="${id}"><label>Fig</label><caption><title>Raster of units.</title><p>PSTH.</p></caption>${extra}<graphic xlink:href="${id}.jpg"/></fig>`;
+
+test("pickImage: dotted, extension-less PLoS/PNAS hrefs find their jpg", () => {
+  const keys = ["PMC1.1/pbio.3001234.g001.jpg", "PMC1.1/pbio.3001234.g001.tif", "PMC1.1/pbio.3001234.g002.jpg", "PMC1.1/pnas.2101234118fig01.jpg"];
+  assert.equal(pickImage(keys, "pbio.3001234.g001"), "PMC1.1/pbio.3001234.g001.jpg");
+  assert.equal(pickImage(keys, "pnas.2101234118fig01"), "PMC1.1/pnas.2101234118fig01.jpg");
+  assert.equal(pickImage(["PMC1.1/f2.png", "PMC1.1/f2.jpg"], "f2.jpg"), "PMC1.1/f2.jpg");
+  assert.equal(pickImage(["PMC1.1/nn_Fig1_HTML.png"], "nn_Fig1_HTML"), "PMC1.1/nn_Fig1_HTML.png");
+  assert.equal(pickImage(keys, "pbio.3001234.g003"), undefined);
+});
+
+test("toRecords: a non-CC-BY article gives no records by default, view-only records with --license open", () => {
+  const nc = parseArticle(article(ncMeta, fig("F1")));
+  assert.equal(nc.ccby, false);
+  assert.deepEqual(toRecords(nc, "ephys", ephys), []);
+  const open = toRecords(nc, "ephys", ephys, "open");
+  assert.equal(open.length, 1);
+  assert.equal(open[0].reusable, false);
+  const by = toRecords(parseArticle(article(ccbyMeta, fig("F1"))), "ephys", ephys);
+  assert.equal(by[0].reusable, true);
+});
+
+test("toRecords: a figure with its own non-CC-BY permissions is not kept in a CC-BY article", () => {
+  const thirdParty = `<permissions><copyright-statement>© Elsevier, reprinted with permission</copyright-statement></permissions>`;
+  const a = parseArticle(article(ccbyMeta, fig("F1") + fig("F2", thirdParty)));
+  assert.deepEqual(toRecords(a, "ephys", ephys).map((r) => r.id), ["PMC42-F1"]);
+  const open = toRecords(a, "ephys", ephys, "open");
+  assert.equal(open.find((r) => r.id === "PMC42-F2").reusable, false);
+});
+
+test("parseArticle: a CC-BY license inside one figure does not make the article CC-BY", () => {
+  const figCc = `<permissions>${ccbyMeta.slice(13, -14)}</permissions>`;
+  const a = parseArticle(article("", fig("F1", figCc)));
+  assert.equal(a.ccby, false);
+});
+
+test("mergeRecords: same id once, new fields win, an old image survives a run without images", () => {
+  const old = [{ id: "A", message: "old", image: "images/PMC1/a.jpg" }, { id: "B", message: "b" }];
+  const merged = mergeRecords(old, [{ id: "A", message: "new" }, { id: "A", message: "newer" }, { id: "C", message: "c" }]);
+  assert.deepEqual(merged.map((r) => r.id), ["A", "B", "C"]);
+  assert.equal(merged[0].message, "newer");
+  assert.equal(merged[0].image, "images/PMC1/a.jpg");
 });

@@ -3,7 +3,11 @@
  * Harvest exemplar figures from open-access (CC-BY) papers in high-impact
  * journals, via PubMed Central.
  *
- *   npm run figlib:harvest -- --domain ephys [--per-query 40] [--types raster,psth] [--no-images]
+ *   npm run figlib:harvest -- --domain ephys [--license ccby|open] [--per-query 40] [--types raster,psth] [--no-images]
+ *
+ * --license ccby (default) keeps only reusable CC-BY figures. --license open
+ * keeps every open-access figure locally and marks non-CC-BY ones view-only
+ * (reusable: false); their captions and images never leave this machine.
  *
  * For each figure type in knowledge/figlib-<domain>.json: search PMC for
  * CC-BY articles in the journals of knowledge/figlib-journals.json, fetch the
@@ -15,14 +19,15 @@
  * User-Agent, and nothing about the user in any request.
  */
 
-import { createWriteStream, existsSync, mkdirSync } from "node:fs";
+import { createWriteStream, existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
-import { classifyTypes, detectColormap, isDomain, loadTaxonomy, pmcJournals } from "./classify.js";
+import { isDomain, loadTaxonomy, pmcJournals } from "./classify.js";
 import { parseArticle, splitArticles, type JatsArticle } from "./jats.js";
-import type { Domain, FigureRecord, Taxonomy } from "./schema.js";
+import { mergeRecords, pickImage, toRecords, type LicenseMode } from "./records.js";
+import type { Domain, FigureRecord } from "./schema.js";
 import { paths, readJson, readJsonl, writeJson, writeJsonl } from "./store.js";
 
 const EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils";
@@ -31,7 +36,6 @@ const OPENALEX = "https://api.openalex.org/works";
 const HEADERS = { "User-Agent": "lnm-writer-figlib/0.1" };
 const NCBI_GAP_MS = 350;
 const FETCH_BATCH = 20;
-const IMAGE_PREFERENCE = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".tif"];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -65,20 +69,27 @@ function args() {
   };
   const domain = value("--domain") ?? "";
   if (!isDomain(domain)) {
-    console.error("Usage: npm run figlib:harvest -- --domain ephys|neuroimaging [--per-query 40] [--types a,b] [--no-images]");
+    console.error("Usage: npm run figlib:harvest -- --domain ephys|neuroimaging [--license ccby|open] [--per-query 40] [--types a,b] [--no-images]");
+    process.exit(2);
+  }
+  const license = value("--license") ?? "ccby";
+  if (license !== "ccby" && license !== "open") {
+    console.error(`--license must be ccby or open, not ${license}`);
     process.exit(2);
   }
   return {
     domain: domain as Domain,
+    license: license as LicenseMode,
     perQuery: Number(value("--per-query") ?? 40),
     types: value("--types")?.split(",").map((s) => s.trim()).filter(Boolean),
     images: !argv.includes("--no-images"),
   };
 }
 
-async function searchPmc(query: string, retmax: number): Promise<string[]> {
+async function searchPmc(query: string, retmax: number, license: LicenseMode): Promise<string[]> {
   const journals = pmcJournals().map((j) => `"${j}"[journal]`).join(" OR ");
-  const term = `(${journals}) AND (${query}) AND "cc by license"[filter]`;
+  const filter = license === "ccby" ? `"cc by license"[filter]` : `"open access"[filter]`;
+  const term = `(${journals}) AND (${query}) AND ${filter}`;
   const url = `${EUTILS}/esearch.fcgi?db=pmc&retmode=json&sort=relevance&retmax=${retmax}&term=${encodeURIComponent(term)}`;
   const json = JSON.parse(await ncbi(url)) as { esearchresult?: { idlist?: string[] } };
   return json.esearchresult?.idlist ?? [];
@@ -109,8 +120,9 @@ async function citations(dois: string[]): Promise<Map<string, number>> {
     try {
       const res = await get(`${OPENALEX}/https://doi.org/${encodeURIComponent(doi)}?select=cited_by_count`, 2);
       cache[key] = ((await res.json()) as { cited_by_count?: number }).cited_by_count ?? 0;
-    } catch {
-      cache[key] = 0; // not in OpenAlex yet (very recent) or a transient error
+    } catch (error) {
+      // A 404 is an answer (not in OpenAlex yet); a 429/5xx/timeout is not: leave it for the next run.
+      if (String(error).includes("HTTP 404")) cache[key] = 0;
     }
     await sleep(120);
   }
@@ -127,19 +139,6 @@ async function s3Keys(pmcid: string): Promise<string[]> {
   return keys.filter((k) => version(k) === latest);
 }
 
-function pickImage(keys: string[], graphic: string): string | undefined {
-  const stem = graphic.replace(/\.[a-z0-9]+$/i, "");
-  const candidates = keys.filter((k) => {
-    const base = k.slice(k.indexOf("/") + 1);
-    return base === graphic || base.replace(/\.[a-z0-9]+$/i, "") === stem;
-  });
-  const rank = (k: string) => {
-    const i = IMAGE_PREFERENCE.findIndex((ext) => k.toLowerCase().endsWith(ext));
-    return i < 0 ? 99 : i;
-  };
-  return candidates.sort((a, b) => rank(a) - rank(b))[0];
-}
-
 async function download(key: string, pmcid: string): Promise<string | undefined> {
   const name = key.slice(key.indexOf("/") + 1);
   const rel = join("images", pmcid, name);
@@ -148,38 +147,16 @@ async function download(key: string, pmcid: string): Promise<string | undefined>
   mkdirSync(join(paths.images(), pmcid), { recursive: true });
   const res = await get(`${S3}/${key.split("/").map(encodeURIComponent).join("/")}`);
   if (!res.body) return undefined;
-  await pipeline(Readable.fromWeb(res.body as never), createWriteStream(abs));
-  return rel;
-}
-
-function toRecords(article: JatsArticle, domain: Domain, tax: Taxonomy): FigureRecord[] {
-  if (!article.pmcid || !article.doi) return [];
-  const records: FigureRecord[] = [];
-  for (const fig of article.figures) {
-    const text = `${fig.title} ${fig.caption}`;
-    const types = classifyTypes(text, tax);
-    if (types.length === 0 || !fig.figId) continue;
-    records.push({
-      id: `${article.pmcid}-${fig.figId}`,
-      domain,
-      figure_types: types,
-      message: fig.title || fig.caption.split(/(?<=\.)\s/)[0] || fig.label,
-      caption: fig.caption,
-      panels: fig.panels,
-      colormap: detectColormap(text, tax),
-      doi: article.doi,
-      pmcid: article.pmcid,
-      label: fig.label,
-      title: article.title,
-      journal: article.journal,
-      year: article.year,
-      citations: 0,
-      license: article.license,
-      source: "pmc-oa",
-      ...(fig.graphic ? { image: fig.graphic } : {}), // the graphic name; resolved to a local path below
-    });
+  // Write to .part and rename: an interrupted download must not look finished to the next run.
+  const part = `${abs}.part`;
+  try {
+    await pipeline(Readable.fromWeb(res.body as never), createWriteStream(part));
+  } catch (error) {
+    rmSync(part, { force: true });
+    throw error;
   }
-  return records;
+  renameSync(part, abs);
+  return rel;
 }
 
 async function main() {
@@ -190,7 +167,7 @@ async function main() {
 
   const ids = new Set<string>();
   for (const t of types) {
-    const found = await searchPmc(t.query, opts.perQuery);
+    const found = await searchPmc(t.query, opts.perQuery, opts.license);
     found.forEach((id) => ids.add(id));
     console.log(`  ${t.id.padEnd(22)} ${String(found.length).padStart(4)} articles`);
   }
@@ -200,13 +177,15 @@ async function main() {
   const fresh: FigureRecord[] = [];
   let skippedLicense = 0;
   for (const article of articles) {
-    if (!article.ccby) {
-      skippedLicense += 1; // the esearch filter should prevent this; never keep a non-CC-BY caption
-      continue;
-    }
-    fresh.push(...toRecords(article, opts.domain, tax));
+    const recs = toRecords(article, opts.domain, tax, opts.license);
+    if (opts.license === "ccby" && !article.ccby) skippedLicense += 1;
+    fresh.push(...recs);
   }
-  console.log(`${fresh.length} figures of this domain in ${articles.length - skippedLicense} CC-BY articles (${skippedLicense} non-CC-BY skipped)`);
+  const viewOnly = fresh.filter((r) => !r.reusable).length;
+  console.log(
+    `${fresh.length} figures of this domain from ${articles.length - skippedLicense} articles` +
+      (opts.license === "ccby" ? ` (${skippedLicense} non-CC-BY articles skipped)` : ` (${viewOnly} view-only, not CC-BY)`),
+  );
 
   const cites = await citations([...new Set(fresh.map((r) => r.doi))]);
   for (const r of fresh) r.citations = cites.get(r.doi.toLowerCase()) ?? 0;
@@ -240,13 +219,7 @@ async function main() {
   }
 
   const file = paths.records(opts.domain);
-  const merged = new Map(readJsonl<FigureRecord>(file).map((r) => [r.id, r]));
-  for (const r of fresh) {
-    const old = merged.get(r.id);
-    const image = r.image ?? old?.image;
-    merged.set(r.id, { ...old, ...r, ...(image ? { image } : {}) });
-  }
-  const rows = [...merged.values()].sort((a, b) => a.id.localeCompare(b.id));
+  const rows = mergeRecords(readJsonl<FigureRecord>(file), fresh);
   writeJsonl(file, rows);
   console.log(`Wrote ${rows.length} figures (${fresh.length} from this run) to ${file}. Next: annotate, then \`npm run figlib:build\`.`);
 }

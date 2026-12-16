@@ -75,6 +75,12 @@ NCBI's 3 requests/s and sends nothing about the user. `--types beta_burst,dbs_ev
 targets a gap; reruns merge and keep earlier records. To add a figure type, add it to
 `knowledge/figlib-ephys.json` (keywords + PMC query), not to code.
 
+A figure that carries its own `<permissions>` (a panel reprinted from another
+publisher) is not kept, even inside a CC-BY article. `--license open` widens the search
+to every open-access licence: those figures are kept locally with `reusable: false`, and
+`lnm_find_figures` labels them "view only". Use them to study a design, never to reuse
+the image or caption; say so when you show one.
+
 ### Annotate (the "why it works" step)
 
 Harvested records start with the caption title as their message and no "why it works".
@@ -90,11 +96,14 @@ clear designs, one or two per figure type first):
     "message": "One sentence, full words, saying what the figure shows.",
     "why_it_works": "Two or three sentences on the design choices that make the message legible, tied to a principle in figlib-ephys-principles.md where one applies.",
     "colormap": "diverging",
+    "panel_layout": "2 x 3 grid: raster above PSTH, one column per condition",
     "annotated_by": "claude"
   }
 }
 ```
 
+   The same fields also load from JSON lines, one `{"id": ..., ...}` per line, in
+   `annotations/*.jsonl` or `~/.lnm-writer/figlib/annotations.jsonl`.
 3. `npm run figlib:build`.
 
 Describe only what is visible in the image or stated in the caption. Mark uncertainty

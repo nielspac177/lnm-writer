@@ -35,16 +35,27 @@ export interface FigureRecord {
   year?: number;
   citations: number; // OpenAlex cited_by_count at harvest time; 0 when unknown
   license: string; // license URL or "unknown"
-  /** Image path relative to the library directory; only for CC-BY sources. */
+  /** Image path relative to the library directory. */
   image?: string;
+  /** True only for CC-BY figures: the image and caption may be reused with attribution. Others are view-only. */
+  reusable?: boolean;
+  /** How the panels are laid out, e.g. "2x3 grid, raster above PSTH". Written by a curator. */
+  panel_layout?: string;
   source: "pmc-oa" | "curated";
 }
 
+/** One curator annotation: fields that override the harvested record. */
+export interface Annotation {
+  message?: string;
+  why_it_works?: string;
+  colormap?: string;
+  figure_types?: string[];
+  panel_layout?: string;
+  annotated_by?: "claude" | "user";
+}
+
 /** Annotations written in the curation step, keyed by record id. */
-export type Annotations = Record<
-  string,
-  { message?: string; why_it_works?: string; colormap?: string; figure_types?: string[]; annotated_by?: "claude" | "user" }
->;
+export type Annotations = Record<string, Annotation>;
 
 export interface TaxonomyType {
   id: string;
