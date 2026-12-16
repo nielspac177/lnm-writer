@@ -10,6 +10,8 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 let failures = 0;
@@ -59,9 +61,13 @@ symptom and should be targeted in future surgery. We analysed 96 electrodes from
 each hemisphere separately. This is the first study of its kind.
 `.repeat(3);
 
+// Point the corpus at an empty directory: the smoke test must not depend on, or
+// read, whatever index the person running it has built from their own papers.
+const emptyCorpus = mkdtempSync(join(tmpdir(), "lnm-corpus-"));
 const transport = new StdioClientTransport({
   command: process.execPath,
   args: [join(root, "dist", "index.js")],
+  env: { ...process.env, LNM_CORPUS_DIR: emptyCorpus },
 });
 const client = new Client({ name: "lnm-writer-smoke", version: "0.1.0" });
 await client.connect(transport);
@@ -69,7 +75,7 @@ await client.connect(transport);
 console.log("\n== discovery ==");
 const { tools } = await client.listTools();
 const names = tools.map((t) => t.name).sort();
-check(`11 tools registered (${names.length})`, names.length === 11, names.join(", "));
+check(`13 tools registered (${names.length})`, names.length === 13, names.join(", "));
 check("all tools prefixed lnm_", names.every((n) => n.startsWith("lnm_")));
 check("all tools have descriptions over 200 chars",
   tools.every((t) => (t.description ?? "").length > 200),
@@ -263,6 +269,14 @@ const fullCaption = await client.callTool({
 check("caption check passes a complete caption",
   fullCaption.structuredContent?.counts?.blocking === 0,
   JSON.stringify(fullCaption.structuredContent?.missing?.map((m) => m.element)));
+
+console.log("\n== corpus (no index built) ==");
+const corpusList = await client.callTool({ name: "lnm_list_corpus", arguments: {} });
+check("lnm_list_corpus reports no index and how to build one",
+  corpusList.structuredContent?.built === false && textOf(corpusList).includes("corpus:build"));
+const corpusSearch = await client.callTool({ name: "lnm_search_corpus", arguments: { query: "control lesions" } });
+check("lnm_search_corpus without an index is an error that says how to build one",
+  corpusSearch.isError === true && textOf(corpusSearch).includes("corpus:build"));
 
 console.log("\n== resources and prompts ==");
 const doc = await client.readResource({ uri: "lnm://guidance/figures" });

@@ -102,7 +102,7 @@ Transport is stdio. The knowledge base is bundled and local, so there is no remo
 
 ## Tools
 
-All nine are read-only and annotated as such.
+All are read-only and annotated as such.
 
 - **`lnm_list_designs`** — the six designs, with the claim each one can establish.
 - **`lnm_classify_design`** — scores a free-text study description against every design and returns a ranked list with the signals it matched, plus the analyses reviewers of the winner expect. Declines to guess when nothing matches, and says which facts to add.
@@ -114,6 +114,21 @@ All nine are read-only and annotated as such.
 - **`lnm_audit_manuscript`** — 36 deterministic checks over a draft, graded blocking, address-before-submission, and consider. Half look for missing reporting elements; the rest look for phrasings that overstate what the design supports, and quote the text that triggered them.
 
 Resources are exposed at `lnm://guidance/{id}`. Two prompts, `write_lnm_paper` and `review_lnm_manuscript`, drive the full workflow.
+
+### Corpus search: the evidence behind the rules
+
+Two more tools search the full text of papers **you** hold. The knowledge base above says what the genre requires; the corpus shows where a published paper did it, with a citable DOI, section, and page.
+
+- **`lnm_list_corpus`** — the papers in your index, with ids, DOIs, and passage counts.
+- **`lnm_search_corpus`** — verbatim passages for a query. `hybrid` (default) fuses BM25 and local embeddings (`bge-small-en-v1.5` via transformers.js, no API, no network after the first model download); `lexical` for exact jargon such as GSP1000 or R-map; `semantic` for paraphrase. Filter by paper and section.
+
+Build the index once from a folder of PDFs, or of pdftotext `.md`/`.txt` files (kept only when they preserve page breaks; otherwise the PDF is re-extracted, which needs `pdftotext` from poppler):
+
+```bash
+npm run corpus:build -- /path/to/papers
+```
+
+The index is written to `~/.lnm-writer/corpus` (override with `LNM_CORPUS_DIR`), **never inside this package**: it contains text from copyrighted papers, and this repository ships none. Section labels are inferred from PDF layout and can be wrong on two-column pages; page numbers are the PDF's own.
 
 ### What the audit is and is not
 

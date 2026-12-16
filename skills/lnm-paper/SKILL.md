@@ -35,6 +35,8 @@ Read the ones your current task needs, not all of them.
 
 If the `lnm-writer` MCP server is connected, its tools serve the same content and do the filtering for you: `lnm_classify_design`, `lnm_outline_paper`, `lnm_methods_checklist`, `lnm_limitations`, `lnm_audit_manuscript`. Prefer them when available; the bundled files are the fallback.
 
+If the user has built a corpus index (`lnm_list_corpus` lists its papers), `lnm_search_corpus` returns verbatim passages from those papers with DOI, section, and page. Use it to show how a published study worded the thing being drafted — a cohort description, a connectome justification, a limitation — and cite the passage it came from. A passage is what one paper did, not the field's rule: the guidance above sets the standard, the corpus illustrates it. Never paste corpus text into the user's manuscript as their own prose.
+
 ## Workflow
 
 ### 1. Establish the design before writing anything
