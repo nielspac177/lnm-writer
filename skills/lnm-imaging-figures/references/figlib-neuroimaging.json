@@ -1,5 +1,5 @@
 {
-  "_note": "Neuroimaging figure taxonomy for the figure library (lesion network mapping, DBS network mapping, disconnectome, lesion-symptom mapping, connectomics). `keywords` classify a figure from its caption (case-insensitive, whole words; a trailing * matches any ending). `query` is the PubMed Central search used to harvest papers that likely contain that figure type. Types were drafted from the literature and checked against ~2,150 captions of the user's corpus; add a type here, not in code.",
+  "_note": "Neuroimaging figure taxonomy for the figure library (lesion network mapping, DBS network mapping, disconnectome, lesion-symptom mapping, connectomics). `keywords` classify a figure from its caption (case-insensitive, whole words; a trailing * matches any ending). `query` is the PubMed Central search used to harvest papers that likely contain that figure type. Types were drafted from the literature and checked against ~2,150 captions of the user's corpus (coverage) and ~6,300 harvested captions (precision: keywords that alone mislabelled figures were removed); add a type here, not in code.",
   "domain": "neuroimaging",
   "families": {
     "lesion": [
@@ -299,8 +299,10 @@
         "correlated with improvement",
         "connectivity associated with",
         "network target*",
-        "coordinates location",
-        "coordinate*"
+        "connectivity-outcome",
+        "connectivity and outcome",
+        "connectivity to the",
+        "connectivity with improvement"
       ],
       "query": "(\"R-map\" OR \"optimal connectivity\" OR \"connectivity profile\") AND (\"deep brain stimulation\" OR TMS)"
     },
@@ -349,12 +351,14 @@
         "seed-based",
         "seed region*",
         "seed-to-voxel",
-        "BOLD",
-        "fMRI",
         "functionally connected",
         "connectivity map*",
         "normative connectome",
-        "GSP"
+        "GSP",
+        "fMRI connectivity",
+        "BOLD connectivity",
+        "seed connectivity",
+        "seeded"
       ],
       "query": "(\"normative connectome\" OR \"seed-based functional connectivity\") AND lesion"
     },
@@ -366,7 +370,6 @@
         "white matter tract*",
         "white matter",
         "structural connectivity",
-        "diffusion",
         "DTI",
         "dMRI",
         "fasciculus",
@@ -387,9 +390,7 @@
         "connectivity matri*",
         "correlation matri*",
         "adjacency matri*",
-        "connectome matri*",
-        "matrix",
-        "matrices"
+        "connectome matri*"
       ],
       "query": "\"connectivity matrix\" AND brain network AND lesion"
     },
@@ -483,27 +484,21 @@
     },
     {
       "id": "atlas_roi",
-      "label": "Atlas / ROI / target anatomy",
+      "label": "Atlas / ROI / target-structure definition",
       "keywords": [
-        "atlas*",
         "region of interest",
         "regions of interest",
         "ROI",
         "ROIs",
         "parcellation",
-        "subthalamic nucleus",
-        "STN",
-        "globus pallidus",
-        "GPi",
-        "thalamic nuclei",
-        "VIM",
-        "ventral intermediate",
-        "anterior nucleus",
-        "red nucleus",
-        "substantia nigra",
-        "nucleus accumbens",
         "DISTAL",
-        "MNI coordinates"
+        "atlas-defined",
+        "atlas-based",
+        "atlas region*",
+        "target nucle*",
+        "nuclei outlined",
+        "subcortical outlines",
+        "structure outlines"
       ],
       "query": "(atlas OR parcellation) AND (\"deep brain stimulation\" OR lesion) AND MNI"
     },
@@ -765,14 +760,18 @@
         "schematic*",
         "pipeline*",
         "workflow*",
-        "overview",
         "analysis steps",
         "methods overview",
         "illustration",
         "step 1",
         "first step",
         "procedure",
-        "framework"
+        "framework",
+        "overview of the study",
+        "overview of the analysis",
+        "methods overview",
+        "study overview",
+        "analysis overview"
       ],
       "query": "(schematic OR pipeline OR workflow) AND \"lesion network mapping\""
     },
