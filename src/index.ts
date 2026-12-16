@@ -542,6 +542,15 @@ The first hybrid or semantic call in a session loads a local model (a few second
         .describe("Restrict to figure type ids, e.g. [\"raster\", \"psth\"], [\"topoplot\"], [\"electrode_render\"]. lnm_figlib_status lists the ids in use."),
       min_citations: z.number().int().min(0).optional().describe("Only papers with at least this many citations (OpenAlex)."),
       with_image_only: z.boolean().optional().describe("Only figures with a stored image."),
+      software: z
+        .array(z.string())
+        .optional()
+        .describe("Only figures made with this software, e.g. [\"lead-dbs\"] (named in the caption, or in the paper for DBS-imaging figures)."),
+      author: z
+        .string()
+        .max(100)
+        .optional()
+        .describe("Only papers with this author, e.g. \"Andreas Horn\" or \"Horn\"."),
       k: z.number().int().min(1).max(20).default(6).describe("Number of figures to return."),
       mode: z
         .enum(["hybrid", "lexical", "semantic", "visual", "multimodal"])

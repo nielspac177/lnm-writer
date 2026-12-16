@@ -198,10 +198,8 @@
       "id": "electrode_localization",
       "label": "Electrode / lead localization",
       "keywords": [
-        "electrode localization",
-        "electrode localisation",
-        "lead localization",
-        "lead localisation",
+        "electrode locali*",
+        "lead locali*",
         "electrode placement",
         "electrode location*",
         "lead location*",
@@ -1085,6 +1083,34 @@
         "winter",
         "autumn",
         "blue-green"
+      ]
+    }
+  ],
+  "software": [
+    {
+      "id": "lead-dbs",
+      "keywords": [
+        "Lead-DBS",
+        "LeadDBS",
+        "Lead DBS",
+        "Lead-Connectome",
+        "Lead-Group",
+        "Lead-OR",
+        "lead-dbs.org"
+      ],
+      "types": [
+        "electrode_localization",
+        "vta",
+        "sweet_spot",
+        "fiber_filtering",
+        "connectivity_rmap",
+        "stimulation_parameters",
+        "network_map",
+        "seed_fc_map",
+        "atlas_roi",
+        "scene_3d",
+        "tractography",
+        "prediction_scatter"
       ]
     }
   ]

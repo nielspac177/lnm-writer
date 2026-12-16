@@ -5,7 +5,7 @@
  * Kept apart from harvest.ts (which runs on import) so they can be unit-tested.
  */
 
-import { classifyTypes, detectColormap } from "./classify.js";
+import { classifyTypes, detectColormap, detectSoftware } from "./classify.js";
 import type { JatsArticle } from "./jats.js";
 import type { Domain, FigureRecord, Taxonomy } from "./schema.js";
 
@@ -41,6 +41,10 @@ export function toRecords(article: JatsArticle, domain: Domain, tax: Taxonomy, m
   if (!article.pmcid || !article.doi) return [];
   if (mode === "ccby" && !article.ccby) return []; // never keep a non-CC-BY caption by default
   const records: FigureRecord[] = [];
+  const software = (caption: string, types: string[]) => {
+    const ids = detectSoftware(caption, article.body ?? "", types, tax);
+    return ids.length ? { software: ids } : {};
+  };
   for (const fig of article.figures) {
     // A figure reproduced from elsewhere carries its own <permissions>; those win over the article's.
     const reusable = article.ccby && (fig.permissions?.ccby ?? true);
@@ -65,6 +69,8 @@ export function toRecords(article: JatsArticle, domain: Domain, tax: Taxonomy, m
       citations: 0,
       license: fig.permissions && !fig.permissions.ccby ? fig.permissions.license : article.license,
       reusable,
+      ...software(text, types),
+      ...(article.authors?.length ? { authors: article.authors } : {}),
       source: "pmc-oa",
       ...(fig.graphic ? { image: fig.graphic } : {}), // the graphic name; the harvester resolves it to a local path
     });

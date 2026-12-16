@@ -27,6 +27,10 @@ export interface FigureSearchOptions {
   types?: string[];
   minCitations?: number;
   withImageOnly?: boolean;
+  /** Only figures tagged with one of these software ids, e.g. ["lead-dbs"]. */
+  software?: string[];
+  /** Only papers with an author matching every word, e.g. "Horn" or "Andreas Horn". */
+  author?: string;
   /** Test seam: embeds the query for the CLIP channel. Defaults to the CLIP text encoder. */
   clipText?: (query: string) => Promise<Float32Array>;
 }
@@ -117,14 +121,25 @@ export function rankVisual(index: FiglibIndex, q: Float32Array, candidates: Set<
   return out.sort((a, b) => b.score - a.score || a.index - b.index);
 }
 
+/** Every word of the query, whole-word and case-insensitive, in one author's name; "Horn" matches "Andreas Horn". */
+function authorMatcher(query: string | undefined): ((name: string) => boolean) | undefined {
+  const words = (query ?? "").trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return undefined;
+  const res = words.map((w) => new RegExp(`(?<!\\p{L})${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`, "iu"));
+  return (name) => res.every((re) => re.test(name));
+}
+
 export async function searchFigures(query: string, options: FigureSearchOptions): Promise<FigureHit[]> {
   const index = requireFiglib();
   const candidates = new Set<number>();
+  const author = authorMatcher(options.author);
   index.records.forEach((r, i) => {
     if (options.domain && r.domain !== options.domain) return;
     if (options.types?.length && !r.figure_types.some((t) => options.types?.includes(t))) return;
     if (options.minCitations && r.citations < options.minCitations) return;
     if (options.withImageOnly && !r.image) return;
+    if (options.software?.length && !r.software?.some((t) => options.software?.includes(t))) return;
+    if (author && !r.authors?.some(author)) return;
     candidates.add(i);
   });
   if (candidates.size === 0) return [];

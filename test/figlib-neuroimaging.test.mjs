@@ -173,3 +173,59 @@ test("a search across domains returns a figure once, not once per domain", async
   const ids = (await searchFigures("cortical surface", { k: 5, mode: "lexical" })).map((h) => h.id);
   assert.deepEqual(ids.filter((id) => id === "PMC9-F1").length, 1);
 });
+
+// ------------------------------------------------- software and authors ---
+
+const { parseArticle } = await import("../dist/figlib/jats.js");
+
+const leadArticle = (captions, body) => ({
+  pmcid: "PMC9", doi: "10.1/lead", journal: "Brain", title: "T", year: 2021, license: "https://creativecommons.org/licenses/by/4.0/", ccby: true,
+  authors: ["Andreas Horn", "Ningfei Li"], body,
+  figures: captions.map((c, i) => ({ figId: `f${i}`, label: `Figure ${i}`, title: c, caption: c, panels: [] })),
+});
+
+test("a caption naming Lead-DBS tags the figure lead-dbs", () => {
+  const [r] = toRecords(leadArticle(["Lesion network mapping of tremor, rendered with Lead-DBS."], ""), "neuroimaging", tax, "open");
+  assert.deepEqual(r?.software, ["lead-dbs"]);
+});
+
+test("a body naming Lead-DBS tags its DBS-imaging figures, not its flow diagram", () => {
+  const recs = toRecords(
+    leadArticle(["Electrode localizations of all patients.", "PRISMA flow diagram of included studies."], "Electrodes were localized using LeadDBS (www.lead-dbs.org)."),
+    "neuroimaging", tax, "open",
+  );
+  assert.deepEqual(recs.map((r) => r.software), [["lead-dbs"], undefined]);
+});
+
+test("no Lead-DBS anywhere: no software field", () => {
+  const [r] = toRecords(leadArticle(["Electrode localizations of all patients."], "We used our own pipeline."), "neuroimaging", tax, "open");
+  assert.equal(r?.software, undefined);
+});
+
+test("records carry the article's authors", () => {
+  const [r] = toRecords(leadArticle(["Electrode localizations of all patients."], ""), "neuroimaging", tax, "open");
+  assert.deepEqual(r?.authors, ["Andreas Horn", "Ningfei Li"]);
+});
+
+test("parseArticle reads author names and the body text", () => {
+  const xml = `<article><front><article-meta><contrib-group>
+    <contrib contrib-type="author"><name><surname>Horn</surname><given-names>Andreas</given-names></name></contrib>
+    <contrib contrib-type="author"><name><surname>Li</surname><given-names>Ningfei</given-names></name></contrib>
+    <contrib contrib-type="editor"><name><surname>Ed</surname><given-names>Itor</given-names></name></contrib>
+    </contrib-group></article-meta></front><body><sec><p>Electrodes were localized with <italic>Lead-DBS</italic>.</p></sec></body></article>`;
+  const a = parseArticle(xml);
+  assert.deepEqual(a.authors, ["Andreas Horn", "Ningfei Li"]);
+  assert.match(a.body, /localized with Lead-DBS\./);
+});
+
+test("search filters by software and by author", async () => {
+  clipIndex([
+    nrec("lead", { software: ["lead-dbs"], authors: ["Andreas Horn"] }),
+    nrec("other", { authors: ["Jochen Lehmann"] }),
+  ]);
+  const ids = async (o) => (await searchFigures("cortical surface", { k: 5, mode: "lexical", ...o })).map((h) => h.id);
+  assert.deepEqual(await ids({ software: ["lead-dbs"] }), ["lead"]);
+  assert.deepEqual(await ids({ author: "horn" }), ["lead"]);
+  assert.deepEqual(await ids({ author: "Andreas Horn" }), ["lead"]);
+  assert.deepEqual(await ids({ author: "Ningfei Li" }), []);
+});

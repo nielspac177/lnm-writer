@@ -28,6 +28,8 @@ export async function findFiguresTool(args: {
   figure_types?: string[];
   min_citations?: number;
   with_image_only?: boolean;
+  software?: string[];
+  author?: string;
   k: number;
   mode: FigureSearchMode;
   response_format: ResponseFormat;
@@ -39,6 +41,8 @@ export async function findFiguresTool(args: {
     types: args.figure_types,
     minCitations: args.min_citations,
     withImageOnly: args.with_image_only,
+    software: args.software,
+    author: args.author,
   });
   const dir = figlibDir();
   const results = hits.map((h) => ({
@@ -51,7 +55,7 @@ export async function findFiguresTool(args: {
   if (hits.length === 0) {
     return render(
       args.response_format,
-      `No figures matched **${args.message}** with these filters. Drop figure_types, min_citations or with_image_only, or rephrase as what the figure should show.`,
+      `No figures matched **${args.message}** with these filters. Drop figure_types, min_citations, with_image_only, software or author, or rephrase as what the figure should show.`,
       structured,
     );
   }

@@ -65,6 +65,16 @@ export function detectColormap(text: string, tax: Taxonomy): string | undefined 
   return tax.colormaps.find((c) => matchesAny(text, c.keywords))?.id;
 }
 
+/**
+ * Software ids for one figure: named in its caption, or named in the article's
+ * body when the figure has one of the types that software draws.
+ */
+export function detectSoftware(caption: string, body: string, types: string[], tax: Taxonomy): string[] {
+  return (tax.software ?? [])
+    .filter((s) => matchesAny(caption, s.keywords) || (types.some((t) => s.types.includes(t)) && matchesAny(body, s.keywords)))
+    .map((s) => s.id);
+}
+
 interface JournalFile {
   tiers: Record<string, string[]>;
   pmc: string[];
