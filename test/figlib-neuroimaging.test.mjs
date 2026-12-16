@@ -59,3 +59,20 @@ test("normalizePmcid accepts PMC123 and 123, rejects junk", () => {
   assert.equal(normalizePmcid(null), undefined);
   assert.equal(normalizePmcid("n/a"), undefined);
 });
+
+const { toRecords, readPmcidFile } = await import("../dist/figlib/records.js");
+
+const article = (ccby) => ({
+  pmcid: "PMC1", doi: "10.1/x", journal: "Brain", title: "T", year: 2020, license: ccby ? "https://creativecommons.org/licenses/by/4.0/" : "author manuscript", ccby,
+  figures: [{ figId: "f1", label: "Figure 1", title: "Lesion network mapping of tremor", caption: "Lesion network mapping of tremor.", panels: [], graphic: "f1.jpg" }],
+});
+
+test("--license open keeps a non-CC-BY neuroimaging figure, not reusable; ccby drops it", () => {
+  assert.equal(toRecords(article(false), "neuroimaging", tax, "open")[0]?.reusable, false);
+  assert.equal(toRecords(article(true), "neuroimaging", tax, "open")[0]?.reusable, true);
+  assert.equal(toRecords(article(false), "neuroimaging", tax, "ccby").length, 0);
+});
+
+test("readPmcidFile takes PMC123 or 123, dedupes, ignores junk", () => {
+  assert.deepEqual(readPmcidFile("PMC12\n12\n34\n\nfoo\n"), ["12", "34"]);
+});
