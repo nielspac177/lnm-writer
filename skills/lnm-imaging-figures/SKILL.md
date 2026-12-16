@@ -32,6 +32,10 @@ With the `lnm-writer` MCP server connected:
      `["network_map","network_specificity"]`, `["sweet_spot","vta"]`,
      `["fiber_filtering"]`, `["prediction_scatter","cross_validation"]`), `min_citations`,
      and `with_image_only: true` when the user wants to see figures.
+   - `software: ["lead-dbs"]` keeps Lead-DBS figures: the caption names Lead-DBS, or the
+     paper does and the figure is a DBS-imaging type (electrodes, VTA, sweet spot, fiber
+     filtering, R-map). `author: "Andreas Horn"` (or `"Horn"`) keeps one author's papers;
+     Horn's PMC papers are seeded from `seeds/horn-pmcids.txt`.
    - `mode`:
      - `hybrid` (default): caption words plus caption meaning. Best for content.
      - `lexical`: exact jargon (VTA, LQT, BCBtoolkit, PSM, DRTT).

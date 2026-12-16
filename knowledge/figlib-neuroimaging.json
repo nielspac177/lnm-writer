@@ -1103,14 +1103,7 @@
         "vta",
         "sweet_spot",
         "fiber_filtering",
-        "connectivity_rmap",
-        "stimulation_parameters",
-        "network_map",
-        "seed_fc_map",
-        "atlas_roi",
-        "scene_3d",
-        "tractography",
-        "prediction_scatter"
+        "connectivity_rmap"
       ]
     }
   ]
