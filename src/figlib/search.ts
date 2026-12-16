@@ -2,7 +2,8 @@
  * Query the figure library by the message a figure should convey.
  *
  * Same retrieval as the corpus (BM25 + bge embeddings fused by RRF), then a
- * light prior for journal tier and citations, and at most two figures per paper.
+ * light prior for journal tier, citations per year and recency, and at most two
+ * figures per paper.
  */
 
 import { Bm25 } from "../corpus/bm25.js";
@@ -26,7 +27,13 @@ export interface FigureSearchOptions {
   domain?: Domain;
   types?: string[];
   minCitations?: number;
+  /** Only papers published in this year or later; undated papers are dropped. */
+  minYear?: number;
   withImageOnly?: boolean;
+  /** Only figures tagged with one of these software ids, e.g. ["lead-dbs"]. */
+  software?: string[];
+  /** Only papers with an author matching every word, e.g. "Horn" or "Andreas Horn". */
+  author?: string;
   /** Test seam: embeds the query for the CLIP channel. Defaults to the CLIP text encoder. */
   clipText?: (query: string) => Promise<Float32Array>;
 }
@@ -57,14 +64,20 @@ export function recordText(r: FigureRecord): string {
 const RANK_K = 60;
 
 /**
- * Multiplier for journal tier and citations: tier 1 +3%, tier 2 +1.5%, and up
- * to ~+2.5% for ~5,000 citations. It is applied to rank-based scores
- * (1 / (60 + rank)), where neighbouring ranks differ by ~1.6%, so the prior
- * reorders near-ties and moves a figure about three places at most.
+ * Multiplier for journal tier, citations and age: tier 1 +3%, tier 2 +1.5%;
+ * citations per year since publication, +2% at 100 a year and +3% at most; and up to
+ * +1.5% for a paper from this year, fading to 0 at ten years. Counting
+ * citations per year keeps old papers, whose rendering is dated, from winning
+ * on age alone. It is applied to rank-based scores (1 / (60 + rank)), where
+ * neighbouring ranks differ by ~1.6%, so the prior reorders near-ties and moves
+ * a figure a few places at most.
  */
-export function priorBoost(r: FigureRecord): number {
+export function priorBoost(r: FigureRecord, nowYear = new Date().getFullYear()): number {
   const tier = journalTier(r.journal);
-  return 1 + (0.03 * (3 - tier)) / 2 + (0.02 * Math.log10(1 + Math.max(0, r.citations))) / 3;
+  const age = r.year ? Math.max(0, nowYear - r.year) : undefined;
+  const perYear = Math.min(1000, Math.max(0, r.citations) / ((age ?? 9) + 1)); // undated: treated as ten years old
+  const recency = age === undefined ? 0 : 0.015 * Math.max(0, 1 - age / 10);
+  return 1 + (0.03 * (3 - tier)) / 2 + 0.01 * Math.log10(1 + perYear) + recency;
 }
 
 /**
@@ -117,14 +130,26 @@ export function rankVisual(index: FiglibIndex, q: Float32Array, candidates: Set<
   return out.sort((a, b) => b.score - a.score || a.index - b.index);
 }
 
+/** Every word of the query, whole-word and case-insensitive, in one author's name; "Horn" matches "Andreas Horn". */
+function authorMatcher(query: string | undefined): ((name: string) => boolean) | undefined {
+  const words = (query ?? "").trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return undefined;
+  const res = words.map((w) => new RegExp(`(?<!\\p{L})${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?!\\p{L})`, "iu"));
+  return (name) => res.every((re) => re.test(name));
+}
+
 export async function searchFigures(query: string, options: FigureSearchOptions): Promise<FigureHit[]> {
   const index = requireFiglib();
   const candidates = new Set<number>();
+  const author = authorMatcher(options.author);
   index.records.forEach((r, i) => {
     if (options.domain && r.domain !== options.domain) return;
     if (options.types?.length && !r.figure_types.some((t) => options.types?.includes(t))) return;
     if (options.minCitations && r.citations < options.minCitations) return;
+    if (options.minYear && (r.year ?? 0) < options.minYear) return;
     if (options.withImageOnly && !r.image) return;
+    if (options.software?.length && !r.software?.some((t) => options.software?.includes(t))) return;
+    if (author && !r.authors?.some(author)) return;
     candidates.add(i);
   });
   if (candidates.size === 0) return [];

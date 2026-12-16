@@ -41,6 +41,10 @@ export interface FigureRecord {
   reusable?: boolean;
   /** How the panels are laid out, e.g. "2x3 grid, raster above PSTH". Written by a curator. */
   panel_layout?: string;
+  /** Analysis software the figure was made with, as taxonomy software ids (e.g. "lead-dbs"). */
+  software?: string[];
+  /** The article's authors, "Given Surname". */
+  authors?: string[];
   source: "pmc-oa" | "curated";
 }
 
@@ -64,9 +68,21 @@ export interface TaxonomyType {
   query: string;
 }
 
+/**
+ * A software package to tag figures with. A figure is tagged when its caption
+ * names the package, or when the article's body names it and the figure has
+ * one of `types` (the figures that package typically draws).
+ */
+export interface TaxonomySoftware {
+  id: string;
+  keywords: string[];
+  types: string[];
+}
+
 export interface Taxonomy {
   domain: Domain;
   families: Record<string, string[]>;
   types: TaxonomyType[];
+  software?: TaxonomySoftware[];
   colormaps: { id: string; keywords: string[] }[];
 }

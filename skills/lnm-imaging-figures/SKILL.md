@@ -32,6 +32,18 @@ With the `lnm-writer` MCP server connected:
      `["network_map","network_specificity"]`, `["sweet_spot","vta"]`,
      `["fiber_filtering"]`, `["prediction_scatter","cross_validation"]`), `min_citations`,
      and `with_image_only: true` when the user wants to see figures.
+   - **Prefer recent figures.** The user renders with current tools (E-fields, streamlines,
+     glass brains, modern surface renders), so a 2012 figure is a layout idea at best. When
+     the question is how to draw or render something, pass `min_year` = this year minus 5,
+     and widen to minus 10 only if that returns too little. Always give each figure's year.
+     Use older figures for the argument a figure makes (an LNM specificity test), not for
+     its look. The ranking already counts citations per year, not raw citations.
+   - `software: ["lead-dbs"]` keeps Lead-DBS figures: the caption names Lead-DBS, or the
+     paper does and the figure is a DBS-imaging type (electrodes, VTA, sweet spot, fiber
+     filtering, R-map). `author: "Andreas Horn"` (or `"Horn"`) keeps one author's papers;
+     Seeded authors: Andreas Horn (`seeds/horn-pmcids.txt`) and Michael D. Fox, Aaron E. L.
+     Warren, Garance M. Meyer, Calvin W. Howard (`seeds/fox-group-pmcids.txt`), built from
+     their OpenAlex works; papers outside PubMed Central are not in the library.
    - `mode`:
      - `hybrid` (default): caption words plus caption meaning. Best for content.
      - `lexical`: exact jargon (VTA, LQT, BCBtoolkit, PSM, DRTT).

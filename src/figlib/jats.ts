@@ -27,6 +27,10 @@ export interface JatsArticle {
   year?: number;
   license: string; // license URL, or "unknown"
   ccby: boolean;
+  /** Authors (not editors), "Given Surname", in byline order. */
+  authors: string[];
+  /** The article body as plain text, figures included; "" when PMC withholds the full text. */
+  body: string;
   figures: JatsFigure[];
 }
 
@@ -105,6 +109,20 @@ function parseLicense(xml: string): { license: string; ccby: boolean } {
   return { license: url ?? "unknown", ccby };
 }
 
+function parseAuthors(xml: string): string[] {
+  const meta = first(xml, /<article-meta\b[^>]*>([\s\S]*?)<\/article-meta>/) ?? "";
+  const out: string[] = [];
+  for (const m of meta.matchAll(/<contrib(\s[^>]*)?>([\s\S]*?)<\/contrib>/g)) {
+    if (!/contrib-type="author"/.test(m[1] ?? "")) continue;
+    const name = m[2] ?? "";
+    const given = toText(first(name, /<given-names\b[^>]*>([\s\S]*?)<\/given-names>/) ?? "");
+    const surname = toText(first(name, /<surname\b[^>]*>([\s\S]*?)<\/surname>/) ?? "");
+    const full = [given, surname].filter(Boolean).join(" ");
+    if (full) out.push(full);
+  }
+  return out;
+}
+
 export function parseArticle(xml: string): JatsArticle {
   const pmcid =
     first(xml, /<article-id pub-id-type="pmcid">\s*(PMC\d+)\s*</) ??
@@ -120,6 +138,8 @@ export function parseArticle(xml: string): JatsArticle {
     year: year ? Number(year) : undefined,
     // The article's license lives in <article-meta>; a figure's own <permissions> must not stand in for it.
     ...parseLicense(first(xml, /<article-meta\b[^>]*>([\s\S]*?)<\/article-meta>/) ?? ""),
+    authors: parseAuthors(xml),
+    body: toText(first(xml, /<body\b[^>]*>([\s\S]*?)<\/body>/) ?? ""),
     figures,
   };
 }
