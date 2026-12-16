@@ -26,7 +26,8 @@
     "corpus:build": "node dist/corpus/build.js",
     "test:unit": "node --test test/figlib.test.mjs test/figlib-neuroimaging.test.mjs",
     "figlib:harvest": "node dist/figlib/harvest.js",
-    "figlib:build": "node dist/figlib/build.js"
+    "figlib:build": "node dist/figlib/build.js",
+    "figlib:seeds": "node dist/figlib/seeds.js"
   },
   "keywords": [
     "mcp",

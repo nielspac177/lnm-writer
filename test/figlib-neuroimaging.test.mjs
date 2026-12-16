@@ -44,3 +44,18 @@ test("every type has keywords and a PMC query", () => {
 test("diverging colormap from caption", () => {
   assert.equal(detectColormap("Positive and negative correlations shown in red and blue.", tax), "red_blue");
 });
+
+const { doiFromCorpusName, normalizePmcid } = await import("../dist/figlib/seeds.js");
+
+test("doiFromCorpusName decodes DOI-named corpus files", () => {
+  assert.equal(doiFromCorpusName("10.1001_jamaneurol.2023.0001.txt"), "10.1001/jamaneurol.2023.0001");
+  assert.equal(doiFromCorpusName("10.1002_acn3.51967.pdf"), "10.1002/acn3.51967");
+  assert.equal(doiFromCorpusName("A vertigo network derived from human brain lesions.pdf"), undefined);
+});
+
+test("normalizePmcid accepts PMC123 and 123, rejects junk", () => {
+  assert.equal(normalizePmcid("PMC4671478"), "PMC4671478");
+  assert.equal(normalizePmcid("4671478"), "PMC4671478");
+  assert.equal(normalizePmcid(null), undefined);
+  assert.equal(normalizePmcid("n/a"), undefined);
+});
