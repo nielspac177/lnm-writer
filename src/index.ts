@@ -28,6 +28,7 @@ import { limitationsFor } from "./tools/limitations.js";
 import { phrasebook } from "./tools/phrases.js";
 import { auditManuscript } from "./tools/audit.js";
 import { captionCheck, figurePlan } from "./tools/figures.js";
+import { listCorpusTool, searchCorpusTool } from "./tools/corpus.js";
 
 const formatArg = z
   .enum(["markdown", "json"])
@@ -417,6 +418,73 @@ size against the column width, colour mode, greyscale legibility - run
   guarded((args: { caption: string; response_format: "markdown" | "json" }) =>
     captionCheck(args.caption, args.response_format),
   ),
+);
+
+// ------------------------------------------------------------------ corpus ---
+
+/** Async counterpart of `guarded`: a rejected promise becomes a readable tool result. */
+function guardedAsync<T>(handler: (args: T) => Promise<ReturnType<typeof fail>>) {
+  return async (args: T) => {
+    try {
+      return await handler(args);
+    } catch (error) {
+      return fail(error instanceof Error ? error.message : String(error));
+    }
+  };
+}
+
+server.registerTool(
+  "lnm_list_corpus",
+  {
+    title: "List the papers in the local corpus index",
+    description: `List the papers in the user's local corpus index, with the ids lnm_search_corpus
+filters on, their DOIs, and how many passages each contributed.
+
+The corpus is built by the user from papers they hold (\`npm run corpus:build -- <folder>\`)
+and lives outside this package. If none is built, the result says how to build one.
+
+Returns: a table of id, title, DOI, passage count.`,
+    inputSchema: { response_format: formatArg },
+    annotations: READ_ONLY,
+  },
+  guarded(({ response_format }: { response_format: "markdown" | "json" }) => listCorpusTool(response_format)),
+);
+
+server.registerTool(
+  "lnm_search_corpus",
+  {
+    title: "Search the full text of the user's lesion network mapping papers",
+    description: `Retrieve verbatim passages from the papers in the user's local corpus, each with its
+title, DOI, section, and page.
+
+Use this to ground a claim in what a published paper actually did: how a cohort was
+assembled, which connectome and threshold were used, how a limitation was worded, what a
+reviewer could hold a manuscript to. The guidance tools give the distilled convention;
+this gives the evidence behind it, citable.
+
+Modes: "hybrid" (default) fuses keyword (BM25) and embedding rankings; "lexical" is best
+for exact jargon (GSP1000, R-map, VTA, PALM); "semantic" for paraphrased questions.
+At most two passages come from any one paper, unless you filter to that single paper.
+Filter with papers (ids from lnm_list_corpus) and sections (abstract, introduction,
+methods, results, discussion, limitations, conclusions). Section labels are inferred from
+PDF layout and can be wrong; page is the PDF page, 0 when the source had no page breaks.
+
+The first semantic or hybrid call in a session loads a local model (a few seconds).
+Don't use when: you need the genre's rules rather than an example — use lnm_get_guidance.`,
+    inputSchema: {
+      query: z.string().min(3).max(500).describe("What to find, in English: a question or the terms you expect in the passage."),
+      k: z.number().int().min(1).max(20).default(6).describe("Number of passages to return."),
+      papers: z.array(z.string()).optional().describe("Restrict to these paper ids (from lnm_list_corpus)."),
+      sections: z
+        .array(z.string())
+        .optional()
+        .describe("Restrict to these sections, e.g. [\"methods\"] or [\"discussion\", \"limitations\"]."),
+      mode: z.enum(["hybrid", "lexical", "semantic"]).default("hybrid").describe("Ranking method."),
+      response_format: formatArg,
+    },
+    annotations: READ_ONLY,
+  },
+  guardedAsync(searchCorpusTool),
 );
 
 // --------------------------------------------------------------- resources ---

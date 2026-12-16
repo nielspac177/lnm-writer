@@ -16,7 +16,8 @@ threshold is unpublishable, and a complete caption on a 150 dpi panel is too.
 ## Before drawing anything
 
 Read `references/figures.md` for the canonical sequence, caption requirements, and colour
-conventions. With the `lnm-writer` MCP server connected, `lnm_figure_plan` returns the
+conventions. If the user has built a corpus index, `lnm_search_corpus` with `sections: ["results"]`
+finds how published papers captioned a comparable panel (threshold, correction, template). With the `lnm-writer` MCP server connected, `lnm_figure_plan` returns the
 sequence for a design already sized to a journal's column, and `lnm_caption_check` grades
 a draft caption. Without it, `references/figure-plans.json` and `references/journals.json`
 hold the same data.

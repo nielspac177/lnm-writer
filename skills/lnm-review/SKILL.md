@@ -23,6 +23,8 @@ Review this literature the way someone who works in it would: the reporting stan
 
 With the `lnm-writer` MCP server connected, `lnm_classify_design`, `lnm_audit_manuscript`, `lnm_methods_checklist`, and `lnm_limitations` do the mechanical pass for you.
 
+If the user has built a corpus index, `lnm_search_corpus` retrieves verbatim passages, with DOI, section, and page, from published papers in this literature. When a referee point rests on "the field does X" — a control cohort for specificity, a threshold, a null model — find a published example and cite it, so the authors can see the point is a standard and not a preference. If no passage supports a point, say it rests on the reporting standard alone.
+
 ## Order of work
 
 **1. Establish the design.** What the manuscript may claim follows entirely from where its causal evidence comes from. A paper doing DBS network mapping and a paper doing sweet-spot mapping share a pipeline and answer different questions, and reviewers who conflate them write useless reports.

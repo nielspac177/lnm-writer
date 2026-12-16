@@ -22,7 +22,8 @@
     "start": "node dist/index.js",
     "dev": "tsx watch src/index.ts",
     "inspect": "npx -y @modelcontextprotocol/inspector node dist/index.js",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "corpus:build": "node dist/corpus/build.js"
   },
   "keywords": [
     "mcp",
@@ -39,6 +40,7 @@
     "node": ">=18"
   },
   "dependencies": {
+    "@huggingface/transformers": "^3.8.1",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "zod": "^3.25.76"
   },
