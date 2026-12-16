@@ -1,0 +1,61 @@
+/**
+ * The figure library's record: one figure from one paper.
+ *
+ * Shared by every domain (electrophysiology, neuroimaging). A domain differs
+ * only in its taxonomy file, knowledge/figlib-<domain>.json, never in code.
+ */
+
+export const DOMAINS = ["ephys", "neuroimaging"] as const;
+export type Domain = (typeof DOMAINS)[number];
+
+export interface Panel {
+  label: string; // "a", "b", ...
+  text: string;
+}
+
+export interface FigureRecord {
+  id: string; // "<PMCID>-<figId>" for harvested figures, a slug for curated ones
+  domain: Domain;
+  figure_types: string[]; // taxonomy type ids
+  /** What the figure shows, in one sentence. Starts as the caption title; a curator may rewrite it. */
+  message: string;
+  /** Why the design works. Written by a curator, never by the harvester. */
+  why_it_works?: string;
+  /** Who wrote message/why_it_works when they are not the caption's own words. */
+  annotated_by?: "claude" | "user";
+  /** The caption (CC-BY sources) or a description in our own words (curated, paywalled). */
+  caption: string;
+  panels: Panel[];
+  colormap?: string; // taxonomy colormap id
+  doi: string;
+  pmcid?: string;
+  label?: string; // "Fig. 3"
+  title?: string; // article title
+  journal: string;
+  year?: number;
+  citations: number; // OpenAlex cited_by_count at harvest time; 0 when unknown
+  license: string; // license URL or "unknown"
+  /** Image path relative to the library directory; only for CC-BY sources. */
+  image?: string;
+  source: "pmc-oa" | "curated";
+}
+
+/** Annotations written in the curation step, keyed by record id. */
+export type Annotations = Record<
+  string,
+  { message?: string; why_it_works?: string; colormap?: string; figure_types?: string[]; annotated_by?: "claude" | "user" }
+>;
+
+export interface TaxonomyType {
+  id: string;
+  label: string;
+  keywords: string[];
+  query: string;
+}
+
+export interface Taxonomy {
+  domain: Domain;
+  families: Record<string, string[]>;
+  types: TaxonomyType[];
+  colormaps: { id: string; keywords: string[] }[];
+}

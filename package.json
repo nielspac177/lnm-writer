@@ -23,7 +23,8 @@
     "dev": "tsx watch src/index.ts",
     "inspect": "npx -y @modelcontextprotocol/inspector node dist/index.js",
     "clean": "rm -rf dist",
-    "corpus:build": "node dist/corpus/build.js"
+    "corpus:build": "node dist/corpus/build.js",
+    "test:unit": "node --test test/figlib.test.mjs"
   },
   "keywords": [
     "mcp",
