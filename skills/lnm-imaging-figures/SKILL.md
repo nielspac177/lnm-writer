@@ -35,7 +35,9 @@ With the `lnm-writer` MCP server connected:
    - `software: ["lead-dbs"]` keeps Lead-DBS figures: the caption names Lead-DBS, or the
      paper does and the figure is a DBS-imaging type (electrodes, VTA, sweet spot, fiber
      filtering, R-map). `author: "Andreas Horn"` (or `"Horn"`) keeps one author's papers;
-     Horn's PMC papers are seeded from `seeds/horn-pmcids.txt`.
+     Seeded authors: Andreas Horn (`seeds/horn-pmcids.txt`) and Michael D. Fox, Aaron E. L.
+     Warren, Garance M. Meyer, Calvin W. Howard (`seeds/fox-group-pmcids.txt`), built from
+     their OpenAlex works; papers outside PubMed Central are not in the library.
    - `mode`:
      - `hybrid` (default): caption words plus caption meaning. Best for content.
      - `lexical`: exact jargon (VTA, LQT, BCBtoolkit, PSM, DRTT).
