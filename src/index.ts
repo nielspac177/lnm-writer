@@ -513,14 +513,20 @@ Use it when designing a figure: describe what the figure must show, not only the
 
 Each result gives the figure's message, why its design works (a curator's annotation when
 present), figure types, colormap, panel layout, a caption excerpt, journal, year, citation
-count, the DOI, and a local image path when the paper is CC-BY (paywalled exemplars are
-description and DOI only).
+count, the DOI, the licence, and a local image path (CC-BY images may be reused with
+attribution; other open-access images are view only; paywalled exemplars are description
+and DOI only).
 
 Domains: "ephys" (EEG/MEG topographies, ERPs, time-frequency, source maps, connectivity;
 sEEG/ECoG electrode renders, high-gamma maps, seizure onset/spread, CCEPs, HFOs; rasters,
 PSTHs, waveforms, tuning curves, population trajectories, decoding, Neuropixels maps; LFP
 spectra, phase-amplitude coupling; DBS beta bursts, evoked potentials, closed loop) and
-"neuroimaging". Omit domain to search both.
+"neuroimaging" (lesion overlap and lesion network maps, specificity, convergence, VLSM,
+disconnectome, atrophy networks; DBS electrode localisation, VTAs, sweet spots, fiber
+filtering, R-maps; seed connectivity, tractography, matrices, connectograms; glass brains,
+surface renders, slice montages, flatmaps, 3D scenes; prediction scatters, cross-validation,
+forest plots, permutation nulls; flow diagrams and schematics). Omit domain to search both.
+mode "visual" searches the images themselves with CLIP, by how a figure looks.
 
 The first hybrid or semantic call in a session loads a local model (a few seconds).`,
     inputSchema: {
@@ -535,9 +541,14 @@ The first hybrid or semantic call in a session loads a local model (a few second
         .optional()
         .describe("Restrict to figure type ids, e.g. [\"raster\", \"psth\"], [\"topoplot\"], [\"electrode_render\"]. lnm_figlib_status lists the ids in use."),
       min_citations: z.number().int().min(0).optional().describe("Only papers with at least this many citations (OpenAlex)."),
-      with_image_only: z.boolean().optional().describe("Only figures with a stored image (CC-BY)."),
+      with_image_only: z.boolean().optional().describe("Only figures with a stored image."),
       k: z.number().int().min(1).max(20).default(6).describe("Number of figures to return."),
-      mode: z.enum(["hybrid", "lexical", "semantic"]).default("hybrid").describe("Ranking method."),
+      mode: z
+        .enum(["hybrid", "lexical", "semantic", "visual", "multimodal"])
+        .default("hybrid")
+        .describe(
+          "hybrid = caption words + meaning (default). visual = CLIP over the images, for a look ('surface render, hot colormap, lateral and medial views'). multimodal = both.",
+        ),
       response_format: formatArg,
     },
     annotations: READ_ONLY,

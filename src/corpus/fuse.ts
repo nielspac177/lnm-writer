@@ -20,20 +20,20 @@ export interface Ranked {
 const RRF_K = 60;
 
 /**
- * Merge two best-first rankings into one best-first list.
+ * Merge best-first rankings into one best-first list.
  *
  * Each passage scores sum(1 / (k + rank)) over the rankings it appears in. A
  * passage missing from one ranking (BM25 omits passages sharing no query term)
  * simply gets no contribution from it, rather than a guessed rank: the absence
  * is itself evidence that the exact jargon is not there.
  *
- * @param lexical  BM25 ranking, best first (may be shorter)
- * @param dense    embedding ranking, best first (every candidate passage is present)
- * @returns        fused ranking, best first, each passage once, `score` = fused score
+ * @param rankings  two or more rankings, best first, e.g. BM25 then embeddings
+ *                  (a third, such as CLIP image similarity, may cover fewer items)
+ * @returns         fused ranking, best first, each passage once, `score` = fused score
  */
-export function fuseRankings(lexical: Ranked[], dense: Ranked[]): Ranked[] {
+export function fuseRankings(...rankings: Ranked[][]): Ranked[] {
   const fused = new Map<number, number>();
-  for (const ranking of [lexical, dense]) {
+  for (const ranking of rankings) {
     ranking.forEach(({ index }, position) => {
       fused.set(index, (fused.get(index) ?? 0) + 1 / (RRF_K + position + 1));
     });

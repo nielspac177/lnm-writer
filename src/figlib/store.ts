@@ -9,7 +9,8 @@
  *   annotations/<domain>.json   curator overrides keyed by record id
  *   images/<PMCID>/<file>       CC-BY figure images
  *   cache/openalex.json         DOI -> cited_by_count
- *   figlib.json + vectors.f32   the built index
+ *   figlib.json + vectors.f32   the built index (caption text, bge)
+ *   clip.f32                    CLIP image vectors for the records that have an image
  */
 
 import { existsSync, readFileSync, statSync, writeFileSync, mkdirSync } from "node:fs";
@@ -34,6 +35,7 @@ export const paths = {
   cache: (name: string) => join(figlibDir(), "cache", name),
   meta: () => join(figlibDir(), "figlib.json"),
   vectors: () => join(figlibDir(), "vectors.f32"),
+  clip: () => join(figlibDir(), "clip.f32"),
 };
 
 export function readJsonl<T>(file: string): T[] {
@@ -65,6 +67,15 @@ export interface FiglibIndex {
   built: string; // ISO 8601
   records: FigureRecord[];
   vectors: Float32Array; // records.length * dims, L2-normalised
+  /** CLIP image channel; absent when the index was built with --no-clip or before it existed. */
+  clip?: ClipChannel;
+}
+
+export interface ClipChannel {
+  model: string;
+  dims: number;
+  rows: number[]; // rows[i] = index into records of the i-th CLIP vector
+  vectors: Float32Array; // rows.length * dims, L2-normalised
 }
 
 let cached: { key: string; index: FiglibIndex | null } | undefined;
@@ -80,7 +91,9 @@ export function loadFiglib(): FiglibIndex | null {
   const key = `${meta}:${statSync(meta).mtimeMs}`;
   if (cached?.key === key) return cached.index;
 
-  const parsed = JSON.parse(readFileSync(meta, "utf8")) as Omit<FiglibIndex, "vectors">;
+  const parsed = JSON.parse(readFileSync(meta, "utf8")) as Omit<FiglibIndex, "vectors" | "clip"> & {
+    clip?: Omit<ClipChannel, "vectors">;
+  };
   if (parsed.version !== FIGLIB_VERSION) {
     throw new Error(
       `Figure library at ${figlibDir()} is version ${parsed.version}; this server reads version ${FIGLIB_VERSION}. Rebuild it with \`npm run figlib:build\`.`,
@@ -91,7 +104,17 @@ export function loadFiglib(): FiglibIndex | null {
   if (vectors.length !== parsed.records.length * parsed.dims) {
     throw new Error(`Figure library at ${figlibDir()} is inconsistent (records vs vectors). Rebuild it with \`npm run figlib:build\`.`);
   }
-  const index = { ...parsed, vectors };
+  let clip: ClipChannel | undefined;
+  if (parsed.clip && existsSync(paths.clip())) {
+    const cbuf = readFileSync(paths.clip());
+    const cvec = new Float32Array(cbuf.buffer.slice(cbuf.byteOffset, cbuf.byteOffset + cbuf.byteLength));
+    if (cvec.length !== parsed.clip.rows.length * parsed.clip.dims) {
+      throw new Error(`Figure library at ${figlibDir()} has an inconsistent clip.f32. Rebuild it with \`npm run figlib:build\`.`);
+    }
+    clip = { ...parsed.clip, vectors: cvec };
+  }
+  const index: FiglibIndex = { ...parsed, clip: undefined, vectors, ...(clip ? { clip } : {}) };
+  if (!clip) delete index.clip;
   cached = { key, index };
   return index;
 }

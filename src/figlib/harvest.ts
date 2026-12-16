@@ -19,14 +19,14 @@
  * User-Agent, and nothing about the user in any request.
  */
 
-import { createWriteStream, existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
+import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
 import { isDomain, loadTaxonomy, pmcJournals } from "./classify.js";
 import { parseArticle, splitArticles, type JatsArticle } from "./jats.js";
-import { mergeRecords, pickImage, toRecords, type LicenseMode } from "./records.js";
+import { mergeRecords, pickImage, readPmcidFile, toRecords, type LicenseMode } from "./records.js";
 import type { Domain, FigureRecord } from "./schema.js";
 import { paths, readJson, readJsonl, writeJson, writeJsonl } from "./store.js";
 
@@ -69,10 +69,13 @@ function args() {
   };
   const domain = value("--domain") ?? "";
   if (!isDomain(domain)) {
-    console.error("Usage: npm run figlib:harvest -- --domain ephys|neuroimaging [--license ccby|open] [--per-query 40] [--types a,b] [--no-images]");
+    console.error(
+      "Usage: npm run figlib:harvest -- --domain ephys|neuroimaging [--license ccby|open] [--per-query 40] [--types a,b] [--no-images] [--pmcids FILE]",
+    );
     process.exit(2);
   }
-  const license = value("--license") ?? "ccby";
+  const raw = value("--license") ?? "ccby";
+  const license = raw === "oa" ? "open" : raw; // "oa" is an alias
   if (license !== "ccby" && license !== "open") {
     console.error(`--license must be ccby or open, not ${license}`);
     process.exit(2);
@@ -83,6 +86,7 @@ function args() {
     perQuery: Number(value("--per-query") ?? 40),
     types: value("--types")?.split(",").map((s) => s.trim()).filter(Boolean),
     images: !argv.includes("--no-images"),
+    pmcids: value("--pmcids"),
   };
 }
 
@@ -166,10 +170,16 @@ async function main() {
   if (types.length === 0) throw new Error(`No taxonomy types match --types ${opts.types?.join(",")}`);
 
   const ids = new Set<string>();
-  for (const t of types) {
-    const found = await searchPmc(t.query, opts.perQuery, opts.license);
-    found.forEach((id) => ids.add(id));
-    console.log(`  ${t.id.padEnd(22)} ${String(found.length).padStart(4)} articles`);
+  if (opts.pmcids) {
+    // A seed list (npm run figlib:seeds) replaces the per-type PMC searches.
+    readPmcidFile(readFileSync(opts.pmcids, "utf8")).forEach((id) => ids.add(id));
+    console.log(`  ${ids.size} articles from ${opts.pmcids}`);
+  } else {
+    for (const t of types) {
+      const found = await searchPmc(t.query, opts.perQuery, opts.license);
+      found.forEach((id) => ids.add(id));
+      console.log(`  ${t.id.padEnd(22)} ${String(found.length).padStart(4)} articles`);
+    }
   }
   console.log(`Fetching ${ids.size} unique articles from PMC ...`);
   const articles = await fetchArticles([...ids]);

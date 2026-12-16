@@ -9,10 +9,16 @@ import { Bm25 } from "../corpus/bm25.js";
 import { fuseRankings, type Ranked } from "../corpus/fuse.js";
 import { QUERY_PREFIX, getEmbedder } from "../corpus/store.js";
 import { journalTier, loadTaxonomy } from "./classify.js";
+import { getClip } from "./clip.js";
 import type { Domain, FigureRecord } from "./schema.js";
 import { figlibDir, loadFiglib, type FiglibIndex } from "./store.js";
 
-export type FigureSearchMode = "hybrid" | "lexical" | "semantic";
+/**
+ * hybrid: caption words (BM25) + caption meaning (bge), fused by RRF.
+ * visual: CLIP, the query against the images themselves; only figures with an image.
+ * multimodal: all three fused; the image vote helps when the query names a look.
+ */
+export type FigureSearchMode = "hybrid" | "lexical" | "semantic" | "visual" | "multimodal";
 
 export interface FigureSearchOptions {
   k: number;
@@ -21,6 +27,8 @@ export interface FigureSearchOptions {
   types?: string[];
   minCitations?: number;
   withImageOnly?: boolean;
+  /** Test seam: embeds the query for the CLIP channel. Defaults to the CLIP text encoder. */
+  clipText?: (query: string) => Promise<Float32Array>;
 }
 
 export interface FigureHit extends FigureRecord {
@@ -98,6 +106,17 @@ function dot(q: Float32Array, v: Float32Array, offset: number): number {
   return s;
 }
 
+/** CLIP ranking: query vector against image vectors, candidates with an image only, best first. */
+export function rankVisual(index: FiglibIndex, q: Float32Array, candidates: Set<number>): Ranked[] {
+  const clip = index.clip;
+  if (!clip) return [];
+  const out: Ranked[] = [];
+  clip.rows.forEach((recordIndex, row) => {
+    if (candidates.has(recordIndex)) out.push({ index: recordIndex, score: dot(q, clip.vectors, row * clip.dims) });
+  });
+  return out.sort((a, b) => b.score - a.score || a.index - b.index);
+}
+
 export async function searchFigures(query: string, options: FigureSearchOptions): Promise<FigureHit[]> {
   const index = requireFiglib();
   const candidates = new Set<number>();
@@ -110,25 +129,50 @@ export async function searchFigures(query: string, options: FigureSearchOptions)
   });
   if (candidates.size === 0) return [];
 
-  const lex: Ranked[] = options.mode === "semantic" ? [] : lexical(index).rank(query, candidates);
+  if (options.mode === "visual" || options.mode === "multimodal") {
+    if (!index.clip) {
+      throw new Error(
+        `The figure library in ${figlibDir()} has no image vectors. Rebuild it without --no-clip: \`npm run figlib:build\`.`,
+      );
+    }
+  }
+  const textual = options.mode !== "visual";
+  const lex: Ranked[] = !textual || options.mode === "semantic" ? [] : lexical(index).rank(query, candidates);
+  let visual: Ranked[] = [];
+  if (options.mode === "visual" || options.mode === "multimodal") {
+    const embed = options.clipText ?? (async (q: string) => ((await (await getClip()).text([q]))[0] as Float32Array));
+    visual = rankVisual(index, await embed(query), candidates);
+  }
   let dense: Ranked[] = [];
-  if (options.mode !== "lexical") {
+  if (textual && options.mode !== "lexical") {
     const [q] = await (await getEmbedder())([QUERY_PREFIX + query]);
     if (!q) throw new Error("The embedding model returned no vector for the query.");
     dense = [...candidates].map((i) => ({ index: i, score: dot(q, index.vectors, i * index.dims) })).sort((a, b) => b.score - a.score);
   }
-  const fused = options.mode === "lexical" ? lex : options.mode === "semantic" ? dense : fuseRankings(lex, dense);
+  const fused =
+    options.mode === "lexical"
+      ? lex
+      : options.mode === "semantic"
+        ? dense
+        : options.mode === "visual"
+          ? visual
+          : options.mode === "multimodal"
+            ? fuseRankings(lex, dense, visual)
+            : fuseRankings(lex, dense);
 
-  const ranked = rerank(fused, index.records, options.mode === "hybrid");
+  const ranked = rerank(fused, index.records, options.mode === "hybrid" || options.mode === "multimodal");
 
   const perPaper = new Map<string, number>();
+  const seen = new Set<string>(); // a figure harvested into two domains appears once
   const hits: FigureHit[] = [];
   for (const r of ranked) {
     const record = index.records[r.index] as FigureRecord;
+    if (seen.has(record.id)) continue;
     const key = record.doi.toLowerCase();
     const n = perPaper.get(key) ?? 0;
     if (n >= MAX_PER_PAPER) continue;
     perPaper.set(key, n + 1);
+    seen.add(record.id);
     hits.push({ ...record, rank: hits.length + 1, score: r.score, tier: journalTier(record.journal) });
     if (hits.length >= options.k) break;
   }

@@ -73,6 +73,14 @@ export function toRecords(article: JatsArticle, domain: Domain, tax: Taxonomy, m
 }
 
 /** Merge a run into the stored records: one record per id, new fields win, a stored image survives a run without images. */
+/**
+ * PMCIDs from a seeds file (npm run figlib:seeds), one per line, "PMC123" or
+ * "123"; returned as numeric ids for efetch, deduplicated, junk lines ignored.
+ */
+export function readPmcidFile(text: string): string[] {
+  return [...new Set(text.split(/\s+/).map((l) => /^(?:PMC)?(\d+)$/i.exec(l.trim())?.[1]).filter((x): x is string => !!x))];
+}
+
 export function mergeRecords(old: FigureRecord[], fresh: FigureRecord[]): FigureRecord[] {
   const merged = new Map(old.map((r) => [r.id, r]));
   for (const r of fresh) {
