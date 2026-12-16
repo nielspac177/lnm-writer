@@ -128,3 +128,26 @@ test("rankVisual: candidates without a CLIP row are absent, not ranked last", ()
   const index = { records: recs(), clip: { model: "t", dims: 2, rows: [1, 2], vectors: new Float32Array([0.6, 0.8, 1, 0]) } };
   assert.deepEqual(rankVisual(index, new Float32Array([0, 1]), new Set([0, 1, 2])).map((r) => r.index), [1, 2]);
 });
+
+// --------------------------------------------------- cross-domain merge ---
+
+test("mergeLibrary keeps a figure harvested in two domains; domain annotations stay in their domain", async () => {
+  const { mergeLibrary } = await import("../dist/figlib/merge.js");
+  const { mkdirSync, rmSync } = await import("node:fs");
+  const dir = mkdtempSync(join(tmpdir(), "figlib-merge-"));
+  mkdirSync(join(dir, "records"));
+  mkdirSync(join(dir, "annotations"));
+  const fig = (domain) => JSON.stringify(nrec("PMC9-F1", { domain, doi: "10.1/dbs" }));
+  writeFileSync(join(dir, "records", "ephys.jsonl"), fig("ephys") + "\n");
+  writeFileSync(join(dir, "records", "neuroimaging.jsonl"), fig("neuroimaging") + "\n");
+  writeFileSync(join(dir, "annotations", "neuroimaging.json"), JSON.stringify({ "PMC9-F1": { why_it_works: "imaging note" } }));
+  writeFileSync(join(dir, "annotations.jsonl"), JSON.stringify({ id: "PMC9-F1", message: "shared message" }) + "\n");
+  const { records } = mergeLibrary(dir);
+  rmSync(dir, { recursive: true, force: true });
+  assert.deepEqual(records.map((r) => r.domain).sort(), ["ephys", "neuroimaging"]);
+  const by = Object.fromEntries(records.map((r) => [r.domain, r]));
+  assert.equal(by.neuroimaging.why_it_works, "imaging note");
+  assert.equal(by.ephys.why_it_works, undefined);
+  assert.equal(by.ephys.message, "shared message"); // an unscoped annotation applies to every domain
+  assert.equal(by.neuroimaging.message, "shared message");
+});
