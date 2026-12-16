@@ -76,3 +76,55 @@ test("--license open keeps a non-CC-BY neuroimaging figure, not reusable; ccby d
 test("readPmcidFile takes PMC123 or 123, dedupes, ignores junk", () => {
   assert.deepEqual(readPmcidFile("PMC12\n12\n34\n\nfoo\n"), ["12", "34"]);
 });
+
+// ------------------------------------------------------------------ CLIP ---
+
+const { mkdtempSync, writeFileSync } = await import("node:fs");
+const { tmpdir } = await import("node:os");
+const { join } = await import("node:path");
+const { searchFigures, rankVisual } = await import("../dist/figlib/search.js");
+
+const nrec = (id, over = {}) => ({
+  id, domain: "neuroimaging", figure_types: ["surface_render"], message: "Cortical surface map", caption: "Surface render.",
+  panels: [], doi: `10.1/${id}`, journal: "Brain", citations: 10, license: "unknown", source: "pmc-oa", ...over,
+});
+
+/** records[i] gets CLIP row clipRows.indexOf(i); CLIP vectors are 2-d unit vectors for the test. */
+function clipIndex(records, clipRows, clipVecs) {
+  const dir = mkdtempSync(join(tmpdir(), "figlib-clip-"));
+  const meta = { version: 1, model: "test", dims: 2, built: "2026-01-01T00:00:00Z", records };
+  if (clipRows) meta.clip = { model: "test-clip", dims: 2, rows: clipRows };
+  writeFileSync(join(dir, "figlib.json"), JSON.stringify(meta));
+  writeFileSync(join(dir, "vectors.f32"), Buffer.from(new Float32Array(records.length * 2).buffer));
+  if (clipRows) writeFileSync(join(dir, "clip.f32"), Buffer.from(new Float32Array(clipVecs.flat()).buffer));
+  process.env.LNM_FIGLIB_DIR = dir;
+}
+
+const recs = () => [nrec("noimg"), nrec("red", { image: "images/r.jpg" }), nrec("blue", { image: "images/b.jpg" })];
+const query = async () => new Float32Array([1, 0]);
+
+test("visual mode ranks only figures with an image, by CLIP similarity", async () => {
+  clipIndex(recs(), [1, 2], [[0.6, 0.8], [1, 0]]);
+  const hits = await searchFigures("anything", { k: 5, mode: "visual", clipText: query });
+  assert.deepEqual(hits.map((h) => h.id), ["blue", "red"]);
+});
+
+test("visual mode respects filters (domain excludes everything)", async () => {
+  clipIndex(recs(), [1, 2], [[0.6, 0.8], [1, 0]]);
+  assert.deepEqual(await searchFigures("x", { k: 5, mode: "visual", domain: "ephys", clipText: query }), []);
+});
+
+test("visual mode without image vectors says how to rebuild", async () => {
+  clipIndex(recs());
+  await assert.rejects(searchFigures("x", { k: 5, mode: "visual", clipText: query }), /figlib:build/);
+});
+
+test("hybrid still works on an index without image vectors", async () => {
+  clipIndex(recs());
+  assert.equal((await searchFigures("cortical surface", { k: 5, mode: "lexical" })).length, 3);
+});
+
+test("rankVisual: candidates without a CLIP row are absent, not ranked last", () => {
+  const index = { records: recs(), clip: { model: "t", dims: 2, rows: [1, 2], vectors: new Float32Array([0.6, 0.8, 1, 0]) } };
+  assert.deepEqual(rankVisual(index, new Float32Array([0, 1]), new Set([0, 1, 2])).map((r) => r.index), [1, 2]);
+});

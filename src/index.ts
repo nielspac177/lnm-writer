@@ -537,7 +537,12 @@ The first hybrid or semantic call in a session loads a local model (a few second
       min_citations: z.number().int().min(0).optional().describe("Only papers with at least this many citations (OpenAlex)."),
       with_image_only: z.boolean().optional().describe("Only figures with a stored image (CC-BY)."),
       k: z.number().int().min(1).max(20).default(6).describe("Number of figures to return."),
-      mode: z.enum(["hybrid", "lexical", "semantic"]).default("hybrid").describe("Ranking method."),
+      mode: z
+        .enum(["hybrid", "lexical", "semantic", "visual", "multimodal"])
+        .default("hybrid")
+        .describe(
+          "hybrid = caption words + meaning (default). visual = CLIP over the images, for a look ('surface render, hot colormap, lateral and medial views'). multimodal = both.",
+        ),
       response_format: formatArg,
     },
     annotations: READ_ONLY,
