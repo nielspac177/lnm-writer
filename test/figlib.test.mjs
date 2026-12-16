@@ -100,3 +100,58 @@ test("parseArticle: bold letters cited mid-sentence are not new panels", () => {
   assert.deepEqual(panels.map((p) => p.label), ["a", "b", "c"]);
   assert.equal(panels[1].text, "Same as a where colour is speed.");
 });
+
+// ---------------------------------------------------------------- search ---
+
+const { mkdtempSync, writeFileSync } = await import("node:fs");
+const { tmpdir } = await import("node:os");
+const { join } = await import("node:path");
+const { searchFigures } = await import("../dist/figlib/search.js");
+
+function rec(id, over = {}) {
+  return {
+    id, domain: "ephys", figure_types: ["raster"], message: "Raster of hippocampal units during sleep",
+    caption: "Spike raster of example units.", panels: [], doi: `10.1/${id}`, journal: "Some Journal",
+    citations: 10, license: "unknown", source: "pmc-oa", ...over,
+  };
+}
+
+function indexWith(records) {
+  const dir = mkdtempSync(join(tmpdir(), "figlib-"));
+  writeFileSync(join(dir, "figlib.json"), JSON.stringify({ version: 1, model: "test", dims: 2, built: "2026-01-01T00:00:00Z", records }));
+  writeFileSync(join(dir, "vectors.f32"), Buffer.from(new Float32Array(records.length * 2).buffer));
+  process.env.LNM_FIGLIB_DIR = dir;
+}
+
+test("searchFigures: higher journal tier wins at equal relevance", async () => {
+  indexWith([rec("low"), rec("high", { journal: "Nature Neuroscience" })]);
+  const hits = await searchFigures("hippocampal raster", { k: 5, mode: "lexical" });
+  assert.deepEqual(hits.map((h) => h.id), ["high", "low"]);
+});
+
+test("searchFigures: domain, image and citation filters", async () => {
+  indexWith([rec("a", { image: "images/a.jpg", citations: 500 }), rec("b", { domain: "neuroimaging" }), rec("c")]);
+  assert.deepEqual((await searchFigures("raster", { k: 5, mode: "lexical", domain: "ephys" })).map((h) => h.id).sort(), ["a", "c"]);
+  assert.deepEqual((await searchFigures("raster", { k: 5, mode: "lexical", withImageOnly: true })).map((h) => h.id), ["a"]);
+  assert.deepEqual((await searchFigures("raster", { k: 5, mode: "lexical", minCitations: 100 })).map((h) => h.id), ["a"]);
+});
+
+test("searchFigures: at most 2 figures per paper", async () => {
+  indexWith([rec("x1", { doi: "10.1/same" }), rec("x2", { doi: "10.1/same" }), rec("x3", { doi: "10.1/same" })]);
+  assert.equal((await searchFigures("raster", { k: 5, mode: "lexical" })).length, 2);
+});
+
+test("searchFigures without an index says how to build one", async () => {
+  process.env.LNM_FIGLIB_DIR = mkdtempSync(join(tmpdir(), "figlib-empty-"));
+  await assert.rejects(searchFigures("raster", { k: 5, mode: "lexical" }), /figlib:build/);
+});
+
+test("rerank: the prior reorders near-ties but cannot jump a figure 5 places", async () => {
+  const { rerank } = await import("../dist/figlib/search.js");
+  const records = [rec("best"), rec("r1"), rec("r2"), rec("r3"), rec("r4"), rec("flagship", { journal: "Nature", citations: 5000 })];
+  // Dense cosines are nearly equal: raw-score boosting would let "flagship" leap to the top.
+  const ranked = [1.94, 1.938, 1.936, 1.934, 1.932, 1.93].map((score, index) => ({ index, score }));
+  const order = rerank(ranked, records).map((r) => records[r.index].id);
+  assert.equal(order[0], "best");
+  assert.ok(order.indexOf("flagship") >= 2, order.join(","));
+});
