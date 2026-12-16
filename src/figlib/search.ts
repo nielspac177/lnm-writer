@@ -163,13 +163,16 @@ export async function searchFigures(query: string, options: FigureSearchOptions)
   const ranked = rerank(fused, index.records, options.mode === "hybrid" || options.mode === "multimodal");
 
   const perPaper = new Map<string, number>();
+  const seen = new Set<string>(); // a figure harvested into two domains appears once
   const hits: FigureHit[] = [];
   for (const r of ranked) {
     const record = index.records[r.index] as FigureRecord;
+    if (seen.has(record.id)) continue;
     const key = record.doi.toLowerCase();
     const n = perPaper.get(key) ?? 0;
     if (n >= MAX_PER_PAPER) continue;
     perPaper.set(key, n + 1);
+    seen.add(record.id);
     hits.push({ ...record, rank: hits.length + 1, score: r.score, tier: journalTier(record.journal) });
     if (hits.length >= options.k) break;
   }

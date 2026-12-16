@@ -151,3 +151,25 @@ test("mergeLibrary keeps a figure harvested in two domains; domain annotations s
   assert.equal(by.ephys.message, "shared message"); // an unscoped annotation applies to every domain
   assert.equal(by.neuroimaging.message, "shared message");
 });
+
+test("annotation files named <domain>-*.json are scoped to that domain", async () => {
+  const { mergeLibrary } = await import("../dist/figlib/merge.js");
+  const { mkdirSync, rmSync } = await import("node:fs");
+  const dir = mkdtempSync(join(tmpdir(), "figlib-merge-"));
+  mkdirSync(join(dir, "records"));
+  mkdirSync(join(dir, "annotations"));
+  const fig = (domain) => JSON.stringify(nrec("PMC9-F1", { domain, doi: "10.1/dbs" }));
+  writeFileSync(join(dir, "records", "ephys.jsonl"), fig("ephys") + "\n");
+  writeFileSync(join(dir, "records", "neuroimaging.jsonl"), fig("neuroimaging") + "\n");
+  writeFileSync(join(dir, "annotations", "ephys-intracranial-dbs.json"), JSON.stringify({ "PMC9-F1": { why_it_works: "ephys note" } }));
+  const by = Object.fromEntries(mergeLibrary(dir).records.map((r) => [r.domain, r]));
+  rmSync(dir, { recursive: true, force: true });
+  assert.equal(by.ephys.why_it_works, "ephys note");
+  assert.equal(by.neuroimaging.why_it_works, undefined);
+});
+
+test("a search across domains returns a figure once, not once per domain", async () => {
+  clipIndex([nrec("PMC9-F1", { domain: "ephys" }), nrec("PMC9-F1"), nrec("other")]);
+  const ids = (await searchFigures("cortical surface", { k: 5, mode: "lexical" })).map((h) => h.id);
+  assert.deepEqual(ids.filter((id) => id === "PMC9-F1").length, 1);
+});

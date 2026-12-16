@@ -12,16 +12,17 @@
  *
  * A paper can be harvested into two domains (a DBS paper with imaging and LFP
  * panels), giving two records with the same id. Records are therefore keyed
- * by domain and id. An annotation file named after a domain
- * (annotations/neuroimaging.json) applies to that domain only; any other
- * annotation applies to every record with that id.
+ * by domain and id. An annotation file named after a domain, or starting with
+ * it and a hyphen (annotations/neuroimaging.json, annotations/ephys-dbs.json),
+ * applies to that domain only; any other annotation applies to every record
+ * with that id.
  */
 
 import { existsSync, readdirSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 
 import { isDomain } from "./classify.js";
-import type { Annotation, Annotations, FigureRecord } from "./schema.js";
+import { DOMAINS, type Annotation, type Annotations, type FigureRecord } from "./schema.js";
 import { figlibDir, readJson, readJsonl } from "./store.js";
 
 const CC_BY = /creativecommons\.org\/licenses\/by\/[\d.]+/i;
@@ -79,7 +80,7 @@ const key = (r: { domain: string; id: string }) => `${r.domain}\u0000${r.id}`;
 /** The domain an annotation file is scoped to, from its name; undefined = all domains. */
 function fileDomain(file: string): string | undefined {
   const stem = basename(file, extname(file));
-  return isDomain(stem) ? stem : undefined;
+  return DOMAINS.find((d) => stem === d || stem.startsWith(`${d}-`));
 }
 
 export function mergeLibrary(dir: string = figlibDir()): { records: FigureRecord[]; annotated: number; curated: number } {
