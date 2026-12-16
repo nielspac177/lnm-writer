@@ -229,3 +229,27 @@ test("search filters by software and by author", async () => {
   assert.deepEqual(await ids({ author: "Andreas Horn" }), ["lead"]);
   assert.deepEqual(await ids({ author: "Ningfei Li" }), []);
 });
+
+// ------------------------------------------------------------- recency ---
+
+const { priorBoost } = await import("../dist/figlib/search.js");
+
+test("prior counts citations per year: a 2024 paper with 200 beats a 2010 paper with 1,000", () => {
+  const old = nrec("old", { year: 2010, citations: 1000 });
+  const recent = nrec("recent", { year: 2024, citations: 200 });
+  assert.ok(priorBoost(recent, 2026) > priorBoost(old, 2026));
+});
+
+test("prior: with equal citations per year, the newer paper gets the higher boost", () => {
+  assert.ok(priorBoost(nrec("a", { year: 2025, citations: 20 }), 2026) > priorBoost(nrec("b", { year: 2018, citations: 90 }), 2026));
+});
+
+test("prior stays a small nudge: under +8% for a tier-1, new, highly cited paper", () => {
+  assert.ok(priorBoost(nrec("x", { journal: "Nature", year: 2026, citations: 5000 }), 2026) < 1.08);
+});
+
+test("min_year keeps papers from that year on and drops undated ones", async () => {
+  clipIndex([nrec("y2015", { year: 2015 }), nrec("y2023", { year: 2023 }), nrec("nodate")]);
+  const hits = await searchFigures("cortical surface", { k: 5, mode: "lexical", minYear: 2020 });
+  assert.deepEqual(hits.map((h) => h.id), ["y2023"]);
+});

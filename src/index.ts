@@ -541,6 +541,13 @@ The first hybrid or semantic call in a session loads a local model (a few second
         .optional()
         .describe("Restrict to figure type ids, e.g. [\"raster\", \"psth\"], [\"topoplot\"], [\"electrode_render\"]. lnm_figlib_status lists the ids in use."),
       min_citations: z.number().int().min(0).optional().describe("Only papers with at least this many citations (OpenAlex)."),
+      min_year: z
+        .number()
+        .int()
+        .min(1950)
+        .max(2100)
+        .optional()
+        .describe("Only papers published in this year or later, e.g. 2021 for current rendering (glass brains, E-fields, streamlines)."),
       with_image_only: z.boolean().optional().describe("Only figures with a stored image."),
       software: z
         .array(z.string())

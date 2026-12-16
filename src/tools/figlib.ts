@@ -27,6 +27,7 @@ export async function findFiguresTool(args: {
   domain?: Domain;
   figure_types?: string[];
   min_citations?: number;
+  min_year?: number;
   with_image_only?: boolean;
   software?: string[];
   author?: string;
@@ -40,6 +41,7 @@ export async function findFiguresTool(args: {
     domain: args.domain,
     types: args.figure_types,
     minCitations: args.min_citations,
+    minYear: args.min_year,
     withImageOnly: args.with_image_only,
     software: args.software,
     author: args.author,
@@ -55,7 +57,7 @@ export async function findFiguresTool(args: {
   if (hits.length === 0) {
     return render(
       args.response_format,
-      `No figures matched **${args.message}** with these filters. Drop figure_types, min_citations, with_image_only, software or author, or rephrase as what the figure should show.`,
+      `No figures matched **${args.message}** with these filters. Drop figure_types, min_citations, min_year, with_image_only, software or author, or rephrase as what the figure should show.`,
       structured,
     );
   }
@@ -81,7 +83,7 @@ export async function findFiguresTool(args: {
 
   const md = [
     `## Exemplar figures for: ${args.message}`,
-    `${hits.length} figure(s), ranked by relevance with a small boost for journal tier and citations; at most two per paper. ` +
+    `${hits.length} figure(s), ranked by relevance with a small boost for journal tier, citations per year and recency; at most two per paper. ` +
       "Borrow the design, not the figure: redraw with your own data and cite the source when the design is distinctive. " +
       "Captions are the authors' words; 'why it works' is a curator's reading, not the authors'.",
     ...blocks,
