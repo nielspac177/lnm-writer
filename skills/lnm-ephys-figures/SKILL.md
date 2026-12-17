@@ -60,6 +60,8 @@ Rules:
 
 ## Build and grow the library
 
+Fastest start: `npm run figlib:download` in the lnm-writer repository installs the ready-built CC BY library (ephys and neuroimaging, already indexed, about 1 GB) into `~/.lnm-writer/figlib`. Build it yourself, as below, to add view-only figures or your own seeds; the neuroimaging seed lists are in the repository's `figlib-seeds/`.
+
 In the lnm-writer repository (`npm run build` first):
 
 ```bash
