@@ -24,10 +24,12 @@
     "inspect": "npx -y @modelcontextprotocol/inspector node dist/index.js",
     "clean": "rm -rf dist",
     "corpus:build": "node dist/corpus/build.js",
-    "test:unit": "node --test test/figlib.test.mjs test/figlib-neuroimaging.test.mjs",
+    "test:unit": "node --test test/figlib.test.mjs test/figlib-neuroimaging.test.mjs test/figlib-share.test.mjs",
     "figlib:harvest": "node dist/figlib/harvest.js",
     "figlib:build": "node dist/figlib/build.js",
-    "figlib:seeds": "node dist/figlib/seeds.js"
+    "figlib:seeds": "node dist/figlib/seeds.js",
+    "figlib:pack": "node dist/figlib/pack.js",
+    "figlib:download": "node dist/figlib/download.js"
   },
   "keywords": [
     "mcp",

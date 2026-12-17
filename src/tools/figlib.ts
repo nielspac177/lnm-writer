@@ -97,7 +97,9 @@ export function figlibStatusTool(format: ResponseFormat): ToolText {
   if (!index) {
     return render(
       format,
-      `No figure library found in \`${dir}\`. Build one in the lnm-writer repository:\n\n` +
+      `No figure library found in \`${dir}\`. In the lnm-writer repository, either download the ready-built CC BY library:\n\n` +
+        "- `npm run figlib:download` (about 6,300 indexed figures with images, ephys and neuroimaging)\n\n" +
+        "or build one yourself:\n\n" +
         "1. `npm run figlib:harvest -- --domain ephys` (CC-BY figures from PMC, with images)\n" +
         "2. optional: annotate the best figures (see the lnm-ephys-figures skill)\n" +
         "3. `npm run figlib:build`",

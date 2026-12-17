@@ -141,7 +141,21 @@ Two tools search a local library of published figures by the **message** a figur
 
 The electrophysiology library covers EEG/MEG (topoplots, ERPs, time-frequency, source maps, connectivity), sEEG/ECoG (electrode renders, high-gamma, seizure onset and spread, CCEPs, HFOs), single units and Neuropixels (rasters, PSTHs, waveforms, tuning curves, population trajectories, decoding, probe maps), LFP (spectra, phase-amplitude coupling) and DBS (beta bursts, evoked potentials, closed loop). The neuroimaging library uses the same index (`domain: "neuroimaging"`).
 
+**Quick start: download the ready-built library.** The CC BY part of the library (about 6,300 figures with images, ephys and neuroimaging, already indexed) is published as a release asset. One command installs it, checks its sha256 and leaves it ready to search:
+
 ```bash
+npm run figlib:download            # newest figlib-* release into ~/.lnm-writer/figlib (about 1 GB)
+npm run figlib:download -- --tag figlib-2026.12.16 --force   # a given release, replacing a library you already have
+```
+
+Every figure in it was published under CC BY; each record carries its DOI, journal, year and license, and reusing one means crediting that article (see `ATTRIBUTION.md` inside the bundle). Figures under other licenses are not in the bundle: harvest them yourself with `--license open` (below) and they stay on your machine, marked view-only.
+
+**Build it yourself.** The seed lists behind the neuroimaging library are in `figlib-seeds/` (PMCIDs, plus the DOIs that are not in PubMed Central):
+
+```bash
+npm run figlib:harvest -- --domain neuroimaging --pmcids figlib-seeds/neuroimaging-pmcids.txt --license open
+npm run figlib:harvest -- --domain neuroimaging --pmcids figlib-seeds/horn-pmcids.txt --license open
+npm run figlib:harvest -- --domain neuroimaging --pmcids figlib-seeds/fox-group-pmcids.txt --license open
 npm run figlib:harvest -- --domain ephys --per-query 25   # CC-BY figures from PubMed Central, with images
 # add --license open to keep every open-access figure locally; non-CC-BY ones are marked view-only
 npm run figlib:build                                       # caption index (BM25 + bge) and image index (CLIP)
@@ -152,6 +166,8 @@ npm run figlib:harvest -- --domain neuroimaging --pmcids ~/.lnm-writer/figlib/se
 ```
 
 The harvester searches PubMed Central for CC-BY articles in the journals of `knowledge/figlib-journals.json`, one query per figure type in `knowledge/figlib-<domain>.json`, adds OpenAlex citation counts, and downloads images from the PMC Open Access S3 bucket. Paywalled landmark figures can be added by hand as description-plus-DOI entries; Claude-written "why it works" annotations go in a separate file. The `lnm-ephys-figures` skill describes both. Everything is stored in `~/.lnm-writer/figlib` (override with `LNM_FIGLIB_DIR`), **never inside this package**: captions and images belong to their authors.
+
+To publish a new bundle (maintainers): `npm run figlib:pack -- --out DIR` copies only the harvested CC BY figures, their images and annotations (never view-only figures or hand-written curated entries); then `LNM_FIGLIB_DIR=DIR npm run figlib:build`, `tar -czf figlib-ccby.tar.gz -C DIR .`, `shasum -a 256 figlib-ccby.tar.gz > figlib-ccby.tar.gz.sha256`, and attach both files to a release tagged `figlib-YYYY.MM.DD`.
 
 ### What the audit is and is not
 
@@ -165,6 +181,7 @@ skills/             four Agent Skills, each with a committed copy of the referen
 src/                MCP server (TypeScript, stdio, @modelcontextprotocol/sdk)
 lnmfig/             the figure toolkit (Python, nilearn + SUITPy + matplotlib)
 scripts/            sync-knowledge.mjs keeps the skill copies identical to knowledge/
+figlib-seeds/       PMCID and DOI seed lists behind the neuroimaging figure library
 test/               smoke.mjs drives the server over a real MCP client session
 tests/              test_lnmfig.py covers the toolkit, skipping renderers when extras are absent
 ```
