@@ -23,7 +23,10 @@ export async function searchCorpusTool(args: {
     );
   }
   const blocks = hits.map((h) => {
-    const cite = [h.title, h.doi ? `doi:${h.doi}` : undefined, `${h.section}, p. ${h.page > 0 ? h.page : "?"}`].filter(Boolean).join(" · ");
+    const who = h.firstAuthor ? `${h.firstAuthor}${h.year ? ` ${h.year}` : ""}: ` : "";
+    const cite = [who + h.title, h.doi ? `doi:${h.doi}` : undefined, `${h.section}, p. ${h.page > 0 ? h.page : "?"}`]
+      .filter(Boolean)
+      .join(" · ");
     return `### ${h.rank}. ${cite}\n\`${h.paper}\` · score ${h.score.toFixed(3)}\n\n> ${h.text}`;
   });
   const md = [

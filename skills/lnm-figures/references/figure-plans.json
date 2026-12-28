@@ -303,6 +303,60 @@
         ]
       }
     ],
+    "disconnection": [
+      {
+        "figure": 1,
+        "title": "Lesion distribution and coverage",
+        "required": true,
+        "panels": [
+          "lesion overlap",
+          "disconnection overlap on the same slices"
+        ],
+        "why": "Lesions that barely overlap can converge on one tract. Showing both makes the argument, and shows where the analysis had data.",
+        "tools": [
+          "lnmfig overlap --save-counts"
+        ]
+      },
+      {
+        "figure": 2,
+        "title": "Disconnection-symptom map",
+        "required": true,
+        "panels": [
+          "voxels, tracts, or parcel pairs associated with the score, with the correction named in the caption",
+          "the implicated tracts labelled"
+        ],
+        "why": "A voxel can carry several tracts, so name the tract rather than leaving the reader to infer it.",
+        "tools": [
+          "lnmfig montage"
+        ]
+      },
+      {
+        "figure": 3,
+        "title": "Disconnection against lesion location",
+        "required": true,
+        "panels": [
+          "the lesion-only map at the same threshold",
+          "explained or predicted variance for each model"
+        ],
+        "why": "This is the panel that shows disconnection adds something to location.",
+        "tools": [
+          "lnmfig montage"
+        ]
+      },
+      {
+        "figure": 4,
+        "title": "Sensitivity analyses",
+        "required": false,
+        "panels": [
+          "the result at other disconnection cutoffs",
+          "the result with lesion volume modelled"
+        ],
+        "why": "The cutoff is a free parameter.",
+        "tools": [
+          "lnmfig montage"
+        ]
+      }
+    ],
     "coordinate-network": [
       {
         "figure": 1,

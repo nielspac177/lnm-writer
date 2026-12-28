@@ -59,7 +59,8 @@
     "designs": [
       "dbs-network",
       "dbs-sweetspot",
-      "convergent"
+      "convergent",
+      "disconnection"
     ],
     "severity": "required"
   },
@@ -164,7 +165,8 @@
       "lnm",
       "vlsm",
       "convergent",
-      "coordinate-network"
+      "coordinate-network",
+      "disconnection"
     ],
     "severity": "required"
   },
@@ -176,7 +178,8 @@
     "designs": [
       "lnm",
       "vlsm",
-      "convergent"
+      "convergent",
+      "disconnection"
     ],
     "severity": "required"
   },
@@ -277,7 +280,8 @@
     "designs": [
       "lnm",
       "vlsm",
-      "convergent"
+      "convergent",
+      "disconnection"
     ],
     "severity": "required"
   },
@@ -288,9 +292,40 @@
     "why": "Voxels sampled two or three times generate extreme statistics. The coverage rule bounds where the map can be read.",
     "designs": [
       "vlsm",
-      "dbs-sweetspot"
+      "dbs-sweetspot",
+      "disconnection"
     ],
     "severity": "required"
+  },
+  {
+    "id": "meth-tractogram",
+    "section": "Methods",
+    "item": "The normative tractogram by name, n, and tracking method, and the tool and version that intersected it with the lesions",
+    "why": "BCBtoolkit, the Lesion Quantification Toolkit, and similar tools use different samples and different definitions of disconnection. Naming only the tool does not identify the measure.",
+    "designs": [
+      "disconnection"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-disconnection-metric",
+    "section": "Methods",
+    "item": "The disconnection measure: probability across people or percent of streamlines, per voxel, tract, or parcel pair, and any cutoff",
+    "why": "Probability is the share of healthy people with a streamline through the lesion; severity is the share of streamlines lost. They are not interchangeable, and neither measures the patient's own tracts.",
+    "designs": [
+      "disconnection"
+    ],
+    "severity": "required"
+  },
+  {
+    "id": "meth-lesion-comparison",
+    "section": "Methods",
+    "item": "The comparison model built from lesion location or load, evaluated the same way as the disconnection model",
+    "why": "Disconnection is derived from the lesion. Without this comparison the paper cannot say that disconnection, rather than location, explains the behaviour.",
+    "designs": [
+      "disconnection"
+    ],
+    "severity": "expected"
   },
   {
     "id": "meth-outcome-formula",
@@ -371,7 +406,8 @@
     "designs": [
       "dbs-sweetspot",
       "dbs-network",
-      "convergent"
+      "convergent",
+      "disconnection"
     ],
     "severity": "required"
   },

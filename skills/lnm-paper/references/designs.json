@@ -201,7 +201,13 @@
       "prospective stroke cohort",
       "lesion segmentation",
       "liebermeister",
-      "brunner-munzel"
+      "brunner-munzel",
+      "svr-lsm",
+      "support vector regression lesion-symptom",
+      "multivariate lesion-symptom",
+      "lesymap",
+      "lesion-behaviour mapping",
+      "lesion-behavior mapping"
     ],
     "counterSignals": [
       "normative connectome",
@@ -340,6 +346,195 @@
     "limitations": []
   },
   {
+    "id": "disconnection",
+    "name": "Structural disconnection mapping",
+    "aliases": [
+      "disconnectome mapping",
+      "disconnection mapping",
+      "structural disconnection mapping",
+      "indirect structural disconnection",
+      "disconnection-symptom mapping",
+      "tractwise lesion-symptom mapping"
+    ],
+    "oneLine": "Each lesion is embedded in a normative tractogram to estimate which white matter connections it interrupts, and the estimated disconnection is associated with a behavioural score.",
+    "signals": [
+      "disconnectome",
+      "structural disconnection",
+      "disconnection map",
+      "disconnection severity",
+      "disconnection probability",
+      "bcbtoolkit",
+      "bcb toolkit",
+      "lesion quantification toolkit",
+      "network modification tool",
+      "normative tractogram",
+      "tractography atlas",
+      "hcp-842",
+      "streamlines passing through the lesion",
+      "white matter disconnection",
+      "tract disconnection",
+      "anacom"
+    ],
+    "counterSignals": [
+      "volume of tissue activated",
+      "electrode localization",
+      "resting-state functional connectivity",
+      "r-map",
+      "published coordinates"
+    ],
+    "mandatoryAnalyses": [
+      {
+        "id": "tractogram-provenance",
+        "label": "The normative tractogram: source, number of people, tracking method, and what counts as disconnected",
+        "why": "The disconnection map is a property of the tractogram as much as of the lesion. Toolkits ship different samples and tracking algorithms, and the same lesion gives different maps.",
+        "keywords": [
+          "tractogram",
+          "hcp",
+          "tractography atlas",
+          "healthy participants",
+          "healthy controls",
+          "deterministic",
+          "probabilistic tractography"
+        ]
+      },
+      {
+        "id": "disconnection-threshold",
+        "label": "Binary or continuous disconnection, with a sensitivity analysis over the cutoff",
+        "why": "Binarizing at 50% is a convention, not a finding. Validation work with simulated symptoms shows that small changes in how the map is built can substantially reduce its validity.",
+        "keywords": [
+          "continuous disconnection",
+          "binarized",
+          "binarised",
+          "cutoff",
+          "cut-off",
+          "alternative thresholds",
+          "other thresholds",
+          "50%"
+        ]
+      },
+      {
+        "id": "lesion-only-comparison",
+        "label": "The same analysis on the lesions alone, compared with the disconnection result",
+        "why": "Disconnection is computed from the lesion, so the two are tightly coupled. Published comparisons disagree on whether disconnection adds anything, so the paper has to show it in its own data, ideally out of sample.",
+        "keywords": [
+          "vlsm",
+          "lesion-symptom mapping",
+          "lesion location alone",
+          "lesion load",
+          "outperform",
+          "model comparison",
+          "lesion-only"
+        ]
+      },
+      {
+        "id": "lesion-volume",
+        "label": "Lesion volume as a covariate or explicit justification for omitting it",
+        "why": "A larger lesion intersects more streamlines, and even small lesions can produce extensive disconnection maps. Without volume in the model the map may only be tracking size.",
+        "keywords": [
+          "lesion volume",
+          "lesion size",
+          "covariate",
+          "controlled for volume",
+          "regressed out"
+        ]
+      },
+      {
+        "id": "multiple-comparisons",
+        "label": "Correction across voxels, tracts, or parcel pairs, with a minimum-coverage rule",
+        "why": "Parcel-pair matrices hold thousands of edges, many never disconnected in the sample. State which units were testable and how the family of tests was corrected.",
+        "keywords": [
+          "permutation",
+          "fwe",
+          "family-wise",
+          "fdr",
+          "tfce",
+          "corrected for multiple",
+          "freedman-lane"
+        ]
+      }
+    ],
+    "skeleton": [
+      {
+        "section": "Abstract",
+        "subsections": [
+          "Background",
+          "Methods",
+          "Results",
+          "Conclusion"
+        ],
+        "words": "250-300",
+        "purpose": "Cohort size, the behavioural measure, the tractogram and tool, the disconnected tracts, and whether disconnection explained more than the lesion alone."
+      },
+      {
+        "section": "Introduction",
+        "subsections": [
+          "Clinical burden",
+          "What lesion location leaves unexplained",
+          "Disconnection as the account",
+          "Aim"
+        ],
+        "words": "600-800",
+        "purpose": "Lesions at different points along one tract can cause the same deficit without overlapping. Argue why that applies to this behaviour, and name the comparison with lesion location as an aim."
+      },
+      {
+        "section": "Methods",
+        "subsections": [
+          "Participants",
+          "Behavioural assessment",
+          "Imaging and lesion segmentation",
+          "Normalization",
+          "Normative tractogram",
+          "Disconnection estimation",
+          "Disconnection-symptom mapping",
+          "Comparison with lesion-only models",
+          "Covariates and multiple comparison correction",
+          "Data and code availability"
+        ],
+        "words": "1200-1600",
+        "purpose": "Name the tool and version, the tractogram and its n, the unit of analysis (voxel, tract, or parcel pair), the cutoff if one was used, the coverage rule, and the correction."
+      },
+      {
+        "section": "Results",
+        "subsections": [
+          "Cohort characteristics",
+          "Lesion distribution and coverage",
+          "Disconnection-symptom mapping",
+          "Disconnection against lesion location",
+          "Sensitivity analyses"
+        ],
+        "words": "800-1200",
+        "purpose": "Show the lesion overlap before the disconnection overlap, then the tracts associated with the score, then what disconnection adds to lesion location and volume."
+      },
+      {
+        "section": "Discussion",
+        "subsections": [
+          "Summary of findings",
+          "Relation to prior localization work",
+          "Circuit interpretation",
+          "Therapeutic implications",
+          "Limitations",
+          "Conclusion"
+        ],
+        "words": "1200-1600",
+        "purpose": "Say what was found in two sentences, reconcile it with the anatomy and prior literature, state what it licenses therapeutically, concede what it does not, and stop."
+      },
+      {
+        "section": "Back matter",
+        "subsections": [
+          "Funding",
+          "Competing interests",
+          "Author contributions",
+          "Data and code availability",
+          "Ethics approval"
+        ],
+        "words": "150-300",
+        "purpose": "Every item a journal will hold the paper for. Ethics goes in Methods when it governs only one arm."
+      }
+    ],
+    "checklist": [],
+    "limitations": []
+  },
+  {
     "id": "dbs-sweetspot",
     "name": "DBS sweet-spot / probabilistic stimulation mapping",
     "aliases": [
@@ -363,7 +558,13 @@
       "stimulation parameters",
       "voxel-wise t-test",
       "n-image",
-      "improvement per voxel"
+      "improvement per voxel",
+      "sour spot",
+      "sourspot",
+      "sweetspot",
+      "probabilistic stimulation map",
+      "probabilistic sweet spot",
+      "side-effect map"
     ],
     "counterSignals": [
       "case report",
@@ -593,7 +794,12 @@
       "crst",
       "predicts outcome",
       "explains improvement",
-      "graded outcome"
+      "graded outcome",
+      "dbs network mapping",
+      "discriminative tracts",
+      "fiberfiltering",
+      "lead connectome",
+      "lead-dbs connectome"
     ],
     "counterSignals": [
       "case reports of lesions",

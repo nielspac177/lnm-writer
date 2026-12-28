@@ -38,6 +38,27 @@ This is the older, non-network design, and it appears in this literature mostly 
 
 ---
 
+## Structural disconnection mapping (`disconnection`)
+
+**Claim it supports.** Interruption of a white matter pathway is associated with a behaviour, even when the lesions that interrupt it sit at different points along its length and never overlap.
+
+**Data.** A lesion cohort with a behavioural score, as in lesion-symptom mapping, plus a normative tractogram. Patient diffusion imaging is not needed, which is the appeal of the design and also its main weakness.
+
+**The pipeline.**
+1. Segment and normalize the lesions, as in lesion-symptom mapping.
+2. Intersect each lesion with the tractogram to estimate what it disconnects. BCBtoolkit returns, per voxel, the proportion of healthy people with a streamline through the lesion. The Lesion Quantification Toolkit returns the percentage of streamlines lost, per voxel, tract, or parcel pair. Those are different quantities; name the one you used.
+3. Decide whether to keep the values continuous or binarize them. A cutoff of 50% is common and arbitrary.
+4. Test the association with behaviour at each voxel, tract, or parcel pair, with lesion volume in the model, a minimum-coverage rule, and permutation-based correction.
+5. Repeat the analysis on the lesions alone and compare.
+
+**The comparison with lesion location is the paper.** Disconnection is computed from the lesion, so the two are correlated by construction. Some published comparisons find that disconnection explains more, others find it comparable or no better. Neither can be assumed for a new behaviour.
+
+**Where it fails review.** The toolkit is named but the tractogram and its sample are not. One cutoff, no sensitivity analysis. No lesion-only comparison. Wording that says a tract "was disconnected" in patients whose tracts were never imaged; "estimated disconnection" is accurate. In tumour cohorts, displaced tissue makes a normative tractogram a poorer fit, and that has to be addressed.
+
+**Not to be confused with** lesion network mapping, which seeds functional connectivity from the lesion, or with fibre filtering, which starts from stimulation volumes and belongs to `dbs-network`.
+
+---
+
 ## DBS sweet-spot and probabilistic stimulation mapping (`dbs-sweetspot`)
 
 **Claim it supports.** Stimulating this location is associated with better outcome than stimulating nearby locations.
@@ -108,6 +129,7 @@ The sources used in the published literature are lesions, deep brain stimulation
 |---|---|
 | Lesions and a symptom's presence or absence | `lnm` |
 | Lesions and a graded behavioural score, in one cohort with dense coverage | `vlsm`, usually alongside `lnm` |
+| Lesions and a behavioural score, asking *which white matter connections* | `disconnection`, with `vlsm` as the comparison |
 | Stimulation sites and graded outcome, asking *where* | `dbs-sweetspot` |
 | Stimulation sites and graded outcome, asking *connected to what* | `dbs-network` |
 | Two or more of the above, from independent sources | `convergent` |

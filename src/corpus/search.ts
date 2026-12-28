@@ -23,6 +23,8 @@ export interface SearchHit extends PassageRecord {
   score: number;
   title: string;
   doi?: string;
+  year?: number;
+  firstAuthor?: string;
 }
 
 let bm25: { corpus: CorpusIndex; index: Bm25 } | undefined;
@@ -99,6 +101,14 @@ export async function searchCorpus(query: string, options: SearchOptions): Promi
   return diverse.slice(0, options.k).map((r, i) => {
     const passage = corpus.passages[r.index] as PassageRecord;
     const paper = papers.get(passage.paper);
-    return { ...passage, rank: i + 1, score: r.score, title: paper?.title ?? passage.paper, doi: paper?.doi };
+    return {
+      ...passage,
+      rank: i + 1,
+      score: r.score,
+      title: paper?.title ?? passage.paper,
+      doi: paper?.doi,
+      year: paper?.year,
+      firstAuthor: paper?.firstAuthor,
+    };
   });
 }

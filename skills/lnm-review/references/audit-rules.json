@@ -53,7 +53,8 @@
       "convergent",
       "coordinate-network",
       "dbs-sweetspot",
-      "dbs-network"
+      "dbs-network",
+      "disconnection"
     ],
     "looksFor": "the reference template and its voxel size",
     "expectAny": [
@@ -196,7 +197,8 @@
     "designs": [
       "dbs-network",
       "dbs-sweetspot",
-      "convergent"
+      "convergent",
+      "disconnection"
     ],
     "looksFor": "a cross-validation or an independent cohort behind a prediction claim",
     "expectAny": [
@@ -311,7 +313,8 @@
     "section": "Methods",
     "designs": [
       "dbs-sweetspot",
-      "vlsm"
+      "vlsm",
+      "disconnection"
     ],
     "looksFor": "a minimum coverage rule for voxel-wise mapping",
     "expectAny": [
@@ -427,13 +430,55 @@
     ]
   },
   {
+    "id": "tractogram-named",
+    "severity": "error",
+    "section": "Methods",
+    "designs": [
+      "disconnection"
+    ],
+    "looksFor": "the normative tractogram, with its sample",
+    "expectAny": [
+      "HCP[- ]?842",
+      "\\d{2,}\\s+(healthy|normal)\\s+(participants|subjects|adults|controls|individuals)",
+      "tractography atlas.{0,120}\\d{2,}",
+      "tractograms?.{0,120}\\d{2,}"
+    ],
+    "message": "Disconnection is estimated but the normative tractogram and its sample size are not stated.",
+    "fix": "Name the tractogram, its n, and the tracking method, for example 'whole-brain tractograms of 178 healthy participants (HCP 7T)'. The toolkit's name is not enough.",
+    "onlyIfAny": [
+      "disconnect"
+    ]
+  },
+  {
+    "id": "disconnection-vs-lesion",
+    "severity": "warning",
+    "section": "Methods",
+    "designs": [
+      "disconnection"
+    ],
+    "looksFor": "a comparison of disconnection with the lesion alone",
+    "expectAny": [
+      "VLSM",
+      "VLBM",
+      "lesion[- ]symptom mapping",
+      "lesion[- ](location|load|only|based) (alone|model|analys)",
+      "compared with lesion"
+    ],
+    "message": "Disconnection results are reported without the same analysis on the lesions alone.",
+    "fix": "Run the analysis on lesion maps with the same covariates and correction, and report whether disconnection explains more, preferably out of sample.",
+    "onlyIfAny": [
+      "disconnect"
+    ]
+  },
+  {
     "id": "lesion-volume",
     "severity": "warning",
     "section": "Methods",
     "designs": [
       "lnm",
       "vlsm",
-      "convergent"
+      "convergent",
+      "disconnection"
     ],
     "looksFor": "lesion volume reported or modelled",
     "expectAny": [
@@ -452,7 +497,8 @@
     "designs": [
       "lnm",
       "vlsm",
-      "convergent"
+      "convergent",
+      "disconnection"
     ],
     "looksFor": "who traced the lesions and what they were blinded to",
     "expectAny": [

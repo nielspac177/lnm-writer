@@ -1,6 +1,6 @@
 ---
 name: lnm-paper
-description: Plans and drafts manuscripts in the lesion network mapping literature — lesion network mapping, voxel-based lesion-symptom mapping, DBS sweet-spot and probabilistic stimulation mapping, DBS network mapping and R-maps, convergent lesion-plus-stimulation causal mapping, and coordinate or atrophy network mapping. Use this whenever the user is writing, outlining, restructuring, or expanding any section of a paper that localizes a symptom or a therapeutic effect to a brain network using a normative connectome, and also when they mention lesion network mapping, LNM, connectome-based localization, sweet spots, volumes of tissue activated, optimal connectivity profiles, agreement maps, Lead-DBS, GSP1000, or "which network does this symptom come from" — even if they never say the word manuscript.
+description: Plans and drafts manuscripts in the lesion network mapping literature — lesion network mapping, voxel-based lesion-symptom mapping, DBS sweet-spot and probabilistic stimulation mapping, DBS network mapping and R-maps, convergent lesion-plus-stimulation causal mapping, and coordinate or atrophy network mapping. Use this whenever the user is writing, outlining, restructuring, or expanding any section of a paper that localizes a symptom or a therapeutic effect to a brain network using a normative connectome, and also when they mention lesion network mapping, LNM, atrophy or coordinate network mapping, DBS network mapping, fiber filtering, connectome-based localization, sweet spots or sour spots, probabilistic stimulation maps, volumes of tissue activated, optimal connectivity profiles, R-maps, agreement maps, Lead-DBS, BCBtoolkit, disconnectome or structural disconnection mapping, VLSM or SVR-LSM, GSP1000, or "which network does this symptom come from" — even if they never say the word manuscript.
 license: MIT
 metadata:
   repository: https://github.com/nielspac177/lnm-writer
@@ -41,7 +41,7 @@ If the user has built a corpus index (`lnm_list_corpus` lists its papers), `lnm_
 
 ### 1. Establish the design before writing anything
 
-Six designs: `lnm`, `vlsm`, `dbs-sweetspot`, `dbs-network`, `convergent`, `coordinate-network`. They differ in what supplies the causal evidence and therefore in what the paper is allowed to claim. Read `references/study-designs.md` and name the design out loud with your reason.
+Seven designs: `lnm`, `vlsm`, `disconnection`, `dbs-sweetspot`, `dbs-network`, `convergent`, `coordinate-network`. They differ in what supplies the causal evidence and therefore in what the paper is allowed to claim. Read `references/study-designs.md` and name the design out loud with your reason.
 
 A study that spans several designs is a convergent paper. Do not split it; the convergence is the strongest evidence it has.
 

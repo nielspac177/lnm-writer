@@ -11,7 +11,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname, join, resolve } from "node:path";
 
 import { chunkPaper, findDoi } from "./chunk.js";
@@ -21,6 +21,8 @@ import {
   INDEX_VERSION,
   corpusDir,
   getEmbedder,
+  loadCorpus,
+  type CorpusIndex,
   type PaperRecord,
   type PassageRecord,
 } from "./store.js";
@@ -31,11 +33,40 @@ const BATCH = 32;
 interface Source {
   text?: string; // path to .md/.txt
   pdf?: string; // path to .pdf
+  meta?: SidecarEntry;
+}
+
+/**
+ * Optional `papers.jsonl` in a folder: one JSON object per line, matched to a
+ * paper by file name without extension. Bibliographic fields from a database
+ * beat anything parsed from the PDF, where the first DOI on page one can be a
+ * cited reference rather than the paper's own.
+ */
+interface SidecarEntry {
+  file: string;
+  title?: string;
+  doi?: string;
+  year?: number;
+  first_author?: string;
+  venue?: string;
+}
+
+function readSidecar(dir: string): Map<string, SidecarEntry> {
+  const path = join(dir, "papers.jsonl");
+  const out = new Map<string, SidecarEntry>();
+  if (!existsSync(path)) return out;
+  for (const line of readFileSync(path, "utf8").split("\n")) {
+    if (!line.trim()) continue;
+    const entry = JSON.parse(line) as SidecarEntry;
+    out.set(basename(entry.file, extname(entry.file)), entry);
+  }
+  return out;
 }
 
 function listSources(root: string): Map<string, Source> {
   const byStem = new Map<string, Source>();
   const visit = (dir: string, depth: number) => {
+    const sidecar = readSidecar(dir);
     for (const name of readdirSync(dir)) {
       if (name.startsWith(".")) continue; // also skips macOS "._" resource forks
       const full = join(dir, name);
@@ -49,6 +80,7 @@ function listSources(root: string): Map<string, Source> {
       const entry = byStem.get(stem) ?? {};
       if (ext === ".pdf") entry.pdf = full;
       else entry.text = full;
+      entry.meta ??= sidecar.get(stem);
       byStem.set(stem, entry);
     }
   };
@@ -87,6 +119,31 @@ function slug(title: string, taken: Set<string>): string {
   return id;
 }
 
+/**
+ * Copy vectors for passages whose text is unchanged since the installed index,
+ * so adding papers costs only the new ones. Returns the passages left to embed.
+ */
+function reuseVectors(passages: PassageRecord[], vectors: Float32Array): number[] {
+  let previous: CorpusIndex | null = null;
+  try {
+    previous = loadCorpus();
+  } catch {
+    // An unreadable or older-version index just means a full rebuild.
+  }
+  const known = new Map<string, number>();
+  if (previous?.model === EMBED_MODEL && previous.dims === EMBED_DIMS) {
+    previous.passages.forEach((p, n) => known.set(p.text, n));
+  }
+  const pending: number[] = [];
+  passages.forEach((p, n) => {
+    const old = known.get(p.text);
+    if (previous && old !== undefined) {
+      vectors.set(previous.vectors.subarray(old * EMBED_DIMS, (old + 1) * EMBED_DIMS), n * EMBED_DIMS);
+    } else pending.push(n);
+  });
+  return pending;
+}
+
 async function main() {
   const args = process.argv.slice(2);
   const outFlag = args.indexOf("--out");
@@ -112,30 +169,46 @@ async function main() {
   let duplicates = 0;
   for (const [stem, source] of sources) {
     const { text, file, paged } = readSource(source);
+    const meta = source.meta;
     // The same paper often sits in several folders under different file names.
-    const doi = findDoi(text)?.toLowerCase();
+    const doi = (meta?.doi ?? findDoi(text))?.toLowerCase();
     if (doi && seenDoi.has(doi)) {
       duplicates += 1;
       console.log(`  skip duplicate  ${stem}  (same DOI as ${seenDoi.get(doi)})`);
       continue;
     }
     if (doi) seenDoi.set(doi, stem);
-    const title = stem.replace(/_/g, " ");
+    const title = meta?.title?.replace(/\.$/, "") || stem.replace(/_/g, " ");
     const id = slug(title, ids);
     const chunks = chunkPaper(text).map((c) => (paged ? c : { ...c, page: 0 }));
-    papers.push({ id, title, doi: findDoi(text), file: basename(file), passages: chunks.length });
+    papers.push({
+      id,
+      title,
+      doi,
+      year: meta?.year,
+      firstAuthor: meta?.first_author || undefined,
+      venue: meta?.venue || undefined,
+      file: basename(file),
+      passages: chunks.length,
+    });
     for (const c of chunks) passages.push({ paper: id, ...c });
     const from = extname(file).toLowerCase() === ".pdf" ? "pdf " : "text";
     console.log(`  ${String(chunks.length).padStart(4)} passages  ${from}${paged ? "" : " (no page breaks)"}  ${title}`);
   }
 
-  console.log(`Embedding ${passages.length} passages with ${EMBED_MODEL} ...`);
-  const embed = await getEmbedder();
   const vectors = new Float32Array(passages.length * EMBED_DIMS);
-  for (let i = 0; i < passages.length; i += BATCH) {
-    const batch = passages.slice(i, i + BATCH).map((p) => p.text);
-    (await embed(batch)).forEach((v, j) => vectors.set(v, (i + j) * EMBED_DIMS));
-    process.stdout.write(`\r  ${Math.min(i + BATCH, passages.length)}/${passages.length}`);
+  const pending = reuseVectors(passages, vectors);
+  // Similar lengths together: a batch is padded to its longest passage.
+  pending.sort((a, b) => (passages[a]?.text.length ?? 0) - (passages[b]?.text.length ?? 0));
+  console.log(
+    `Embedding ${pending.length} passages with ${EMBED_MODEL} (${passages.length - pending.length} reused from the previous index) ...`,
+  );
+  const embed = await getEmbedder();
+  for (let i = 0; i < pending.length; i += BATCH) {
+    const batch = pending.slice(i, i + BATCH);
+    const embedded = await embed(batch.map((n) => passages[n]?.text ?? ""));
+    embedded.forEach((v, j) => vectors.set(v, (batch[j] as number) * EMBED_DIMS));
+    process.stdout.write(`\r  ${Math.min(i + BATCH, pending.length)}/${pending.length}`);
   }
   process.stdout.write("\n");
 
