@@ -92,8 +92,8 @@ check(`2 prompts registered (${prompts.length})`, prompts.length === 2);
 
 console.log("\n== tools ==");
 const listDesigns = await client.callTool({ name: "lnm_list_designs", arguments: {} });
-check("lnm_list_designs names all six designs",
-  ["lnm", "vlsm", "dbs-sweetspot", "dbs-network", "convergent", "coordinate-network"]
+check("lnm_list_designs names all seven designs",
+  ["lnm", "vlsm", "disconnection", "dbs-sweetspot", "dbs-network", "convergent", "coordinate-network"]
     .every((id) => textOf(listDesigns).includes(id)));
 check("lnm_list_designs returns structured content", Boolean(listDesigns.structuredContent));
 
@@ -119,6 +119,29 @@ const classifyDbs = await client.callTool({
 check("lnm_classify_design picks dbs-network for an R-map study",
   classifyDbs.structuredContent?.best_match === "dbs-network",
   String(classifyDbs.structuredContent?.best_match));
+
+const classifyDisconnection = await client.callTool({
+  name: "lnm_classify_design",
+  arguments: {
+    description:
+      "In 120 stroke patients with lesion segmentation we computed disconnectome maps with BCBtoolkit " +
+      "and related structural disconnection to a behavioural score of neglect.",
+  },
+});
+check("lnm_classify_design picks disconnection for a disconnectome study",
+  classifyDisconnection.structuredContent?.best_match === "disconnection",
+  String(classifyDisconnection.structuredContent?.best_match));
+
+const classifyVlsm = await client.callTool({
+  name: "lnm_classify_design",
+  arguments: {
+    description:
+      "In 120 stroke patients with lesion segmentation we ran voxel-based lesion-symptom mapping of a " +
+      "behavioural score, with lesion volume as covariate.",
+  },
+});
+check("lnm_classify_design still picks vlsm for a voxel-based lesion study",
+  classifyVlsm.structuredContent?.best_match === "vlsm", String(classifyVlsm.structuredContent?.best_match));
 
 const classifyNothing = await client.callTool({
   name: "lnm_classify_design",

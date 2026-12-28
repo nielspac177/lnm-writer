@@ -141,7 +141,8 @@
     "designs": [
       "lnm",
       "vlsm",
-      "convergent"
+      "convergent",
+      "disconnection"
     ],
     "triggers": [],
     "retiredBy": [
@@ -158,7 +159,8 @@
     "designs": [
       "vlsm",
       "lnm",
-      "convergent"
+      "convergent",
+      "disconnection"
     ],
     "triggers": [
       "stroke",
@@ -166,6 +168,21 @@
       "infarct"
     ],
     "retiredBy": []
+  },
+  {
+    "id": "indirect-disconnection",
+    "limitation": "Disconnection was estimated from a normative tractogram, not measured in the patients' own white matter",
+    "concedeAndCounter": "Concede that no patient's tracts were imaged, that the tractogram comes mostly from young healthy adults, and that tractography itself carries false positive and false negative streamlines. In tumours, where tissue is displaced, direct and indirect estimates have been shown to differ. Counter by citing validation against individual tractography in a population like yours, by repeating the analysis with a second tractogram or tool, or by checking a subset with patient diffusion data.",
+    "designs": [
+      "disconnection"
+    ],
+    "triggers": [],
+    "retiredBy": [
+      "patient-specific tractography",
+      "individual tractography",
+      "individual diffusion",
+      "individual dwi"
+    ]
   },
   {
     "id": "circularity",

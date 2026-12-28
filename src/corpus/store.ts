@@ -23,6 +23,9 @@ export interface PaperRecord {
   id: string; // short stable slug
   title: string;
   doi?: string;
+  year?: number;
+  firstAuthor?: string;
+  venue?: string;
   file: string; // source file name, not a path
   passages: number;
 }

@@ -2,7 +2,7 @@
 
 Agent Skills and an MCP server for writing, refereeing, and illustrating papers in the **lesion network mapping** literature — the family of studies that localize a symptom or a therapeutic effect to a brain network using causal evidence and a normative connectome.
 
-Covers six designs: lesion network mapping, voxel-based lesion-symptom mapping, DBS sweet-spot and probabilistic stimulation mapping, DBS network mapping, convergent causal mapping, and coordinate or atrophy network mapping.
+Covers seven designs: lesion network mapping, voxel-based lesion-symptom mapping, structural disconnection mapping, DBS sweet-spot and probabilistic stimulation mapping, DBS network mapping, convergent causal mapping, and coordinate or atrophy network mapping.
 
 The knowledge base was distilled from a close structural reading of fourteen published papers in this literature. It encodes the section skeletons, the reporting obligations each design carries, the statistics and their failure modes, the figure conventions, the limitations bank, and the sentence frames the genre uses. It contains no text from those papers.
 
@@ -106,7 +106,7 @@ Transport is stdio. The knowledge base is bundled and local, so there is no remo
 
 All are read-only and annotated as such.
 
-- **`lnm_list_designs`** — the six designs, with the claim each one can establish.
+- **`lnm_list_designs`** — the seven designs, with the claim each one can establish.
 - **`lnm_classify_design`** — scores a free-text study description against every design and returns a ranked list with the signals it matched, plus the analyses reviewers of the winner expect. Declines to guess when nothing matches, and says which facts to add.
 - **`lnm_outline_paper`** — a section-by-section plan: subsections in the literature's order, word budgets, per-section reporting obligations, and sentence frames. Leads with the gaps: analyses the design normally has to defend that nothing in the described study covers.
 - **`lnm_list_guidance`** / **`lnm_get_guidance`** — the five long-form documents, whole or sliced to one heading.

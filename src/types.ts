@@ -3,6 +3,7 @@
 export type DesignId =
   | "lnm"
   | "vlsm"
+  | "disconnection"
   | "dbs-sweetspot"
   | "dbs-network"
   | "convergent"
